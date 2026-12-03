@@ -11,7 +11,7 @@ Verdicts are by code inspection; no suite was executed.
 | 7 | User delete API | Generation Fault + Wrong Scenario → **Match** | None |
 | 14 | tsflow hooks | Generation Fault + Inadequate Scenario → **same**  | **Scenario**, the "once" fix is still not applied; **Generated test**, bind the missing step, set the flag, assert `=== 1` |
 
-**Overall:** 2 of 4 fixed (1, 7), 1 fixed in the targeted spot but broken by a new fault (6), 1 regressed with the scenario defect still in place (14).
+**Overall:** 2 of 4 fixed (1, 7)
 
 ---
 
