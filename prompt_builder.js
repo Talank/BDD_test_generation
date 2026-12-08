@@ -11,7 +11,7 @@
  * never executes the target repo's config or test code.
  *
  * Usage:
- *   node prompt_builder.js --repo <path> [--gherkin <feature-file|"inline text">]
+ *   node prompt_builder.js --repo <pclearath> [--gherkin <feature-file|"inline text">]
  *                          [--out <file>] [--truth <file>] [--template <file>]
  *                          [--json] [--no-holdout]
  *
@@ -28,6 +28,13 @@
  *   --keep-residue  After removing the target bindings, keep the declarations
  *                 that only they used (file-local helpers, now-unused imports).
  *                 Default is to prune them: they are answer residue.
+ *
+ * The template drives the prompt's shape. Only the `{{SLOT}}`s it mentions are
+ * filled — and only those are computed. Known slots:
+ *   GHERKIN, DSL_CATALOG, PARAMETER_TYPES, REGISTERED_STEPS, EXISTING_STEP_DEFS,
+ *   WORLD_DEFINITION, CONSTANTS, and the optional DSL_USAGE (observed call
+ *   shapes; the current template omits it and relies on EXISTING_STEP_DEFS).
+ * A `{{SLOT}}` the builder does not know is left verbatim and warned about.
  *
  * Hold-out is content-based: every registered binding is compiled the way cucumber
  * compiles it (a regex binding as itself, a Cucumber Expression to its equivalent
@@ -288,7 +295,12 @@ const isSource = (f) => SOURCE_EXTS.includes(path.extname(f));
 function classify(file, src, repo) {
   const name = path.basename(file).toLowerCase();
   const relp = rel(repo, file).toLowerCase();
-  const hasStep = /\b(Given|When|Then)\s*\(/.test(src);
+  // Three binding syntaxes: the plain `Given(...)` call, the decorator form
+  // (`@given("...")` on a class method) used by cucumber-tsflow, and the
+  // `[pattern, handler]` definition table used by step-definition libraries. A
+  // step file misfiled as DSL is never held out, i.e. it hands over the answer.
+  const hasStep = /\b(Given|When|Then)\s*\(/.test(src) || STEP_DECORATOR_RE.test(src)
+    || hasStepTable(src);
   const hasWorld = /setWorldConstructor|extends\s+World|WorldConstructor|new\s+World\b/.test(src);
   const hasHooks = /\b(Before|After|BeforeAll|AfterAll|BeforeStep|AfterStep|setDefaultTimeout)\s*\(/.test(src);
   // NB: `fixtures?` deliberately does NOT appear here — the support branch below
@@ -485,14 +497,22 @@ function isBuiltin(spec) {
 // Step 3: discovery orchestration.
 // ---------------------------------------------------------------------------
 
-function declaredDeps(repo) {
-  const pkg = parseJsonc(read(path.join(repo, 'package.json'))) || {};
-  return new Set([
-    ...Object.keys(pkg.dependencies || {}),
-    ...Object.keys(pkg.devDependencies || {}),
-    ...Object.keys(pkg.peerDependencies || {}),
-    ...Object.keys(pkg.optionalDependencies || {}),
-  ]);
+// Every package.json in the repo, not just the root one: a repo may keep its
+// real manifest in a subdirectory (apickli's lives in `source/`) or split deps
+// across workspace packages. Reading only the root makes ordinary dependencies
+// look like unresolved imports and buries the warning that matters — a local
+// import we genuinely failed to follow — in false positives.
+function declaredDeps(repo, allFiles) {
+  const deps = new Set();
+  const manifests = allFiles.filter((f) => path.basename(f) === 'package.json');
+  if (!manifests.length) manifests.push(path.join(repo, 'package.json'));
+  for (const m of manifests) {
+    const pkg = parseJsonc(read(m)) || {};
+    for (const field of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+      for (const name of Object.keys(pkg[field] || {})) deps.add(name);
+    }
+  }
+  return deps;
 }
 
 function discover(repo) {
@@ -501,7 +521,7 @@ function discover(repo) {
   const warnings = [];
 
   const { aliases, baseUrls } = loadAliases(repo, allFiles);
-  const ctx = { repo, aliases, baseUrls, deps: declaredDeps(repo) };
+  const ctx = { repo, aliases, baseUrls, deps: declaredDeps(repo, allFiles) };
 
   // Resolve invocation code-globs (--require/--import) -> candidate source files.
   const globs = invocationCodeGlobs(repo);
@@ -683,24 +703,27 @@ function matchDelim(src, open, o, c) {
   return -1;
 }
 
-// Match a `(` accounting for strings, comments, and regex literals (a step
-// pattern is a regex literal whose `(` groups must not be counted as call parens).
-function matchParen(src, open) {
+// Match the delimiter that closes the one at `open`, accounting for strings,
+// comments, and regex literals (a step pattern is a regex literal whose `(`
+// groups and `[` character classes must not be counted as code delimiters).
+function matchCodeDelim(src, open, o, c) {
   let depth = 0;
   for (let i = open; i < src.length; i++) {
-    const c = src[i];
-    if (c === '"' || c === "'" || c === '`') { i = skipString(src, i); continue; }
-    if (c === '/' && src[i + 1] === '/') { const nl = src.indexOf('\n', i); if (nl < 0) return -1; i = nl; continue; }
-    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) return -1; i = e + 1; continue; }
-    if (c === '/') {
+    const ch = src[i];
+    if (ch === '"' || ch === "'" || ch === '`') { i = skipString(src, i); continue; }
+    if (ch === '/' && src[i + 1] === '/') { const nl = src.indexOf('\n', i); if (nl < 0) return -1; i = nl; continue; }
+    if (ch === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) return -1; i = e + 1; continue; }
+    if (ch === '/') {
       const p = prevNonSpace(src, i - 1);
       if (p === '' || '(,=:[!&|?{;'.includes(p)) { i = skipRegexLiteral(src, i); continue; }
     }
-    if (c === '(') depth++;
-    else if (c === ')') { depth--; if (depth === 0) return i; }
+    if (ch === o) depth++;
+    else if (ch === c) { depth--; if (depth === 0) return i; }
   }
   return -1;
 }
+
+function matchParen(src, open) { return matchCodeDelim(src, open, '(', ')'); }
 
 // cucumber sees the string literal's VALUE, not its source text. `'a \\d b'` is
 // the four characters `a \d b`; comparing against the raw source would treat the
@@ -736,9 +759,239 @@ function firstArg(argsSrc) {
   return { pattern: '', isRegex: false };
 }
 
+function matchBrace(src, open) { return matchCodeDelim(src, open, '{', '}'); }
+
+function skipWsAndComments(src, i) {
+  for (;;) {
+    while (i < src.length && /\s/.test(src[i])) i++;
+    if (src[i] === '/' && src[i + 1] === '/') {
+      const nl = src.indexOf('\n', i);
+      if (nl < 0) return src.length;
+      i = nl + 1; continue;
+    }
+    if (src[i] === '/' && src[i + 1] === '*') {
+      const e = src.indexOf('*/', i + 2);
+      if (e < 0) return src.length;
+      i = e + 2; continue;
+    }
+    return i;
+  }
+}
+
+// Read a (possibly dotted) decorator name at `i`, where src[i] === '@'.
+function readDecoratorName(src, i) {
+  let k = skipWsAndComments(src, i + 1);
+  const from = k;
+  while (k < src.length && /[A-Za-z0-9_$]/.test(src[k])) k++;
+  if (k === from) return null;
+  let name = src.slice(from, k);
+  for (;;) {
+    const d = skipWsAndComments(src, k);
+    if (src[d] !== '.') break;
+    let t = skipWsAndComments(src, d + 1);
+    const f2 = t;
+    while (t < src.length && /[A-Za-z0-9_$]/.test(src[t])) t++;
+    if (t === f2) break;
+    name = src.slice(f2, t); // the last segment is what identifies the decorator
+    k = t;
+  }
+  return { name, end: k };
+}
+
+// The end of the class member a decorator stack is attached to: scan past the
+// name, generics, parameter list and return type to the body `{...}`. A `;`
+// first means an overload/abstract signature with no body.
+function memberEnd(src, i) {
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (c === '"' || c === "'" || c === '`') { i = skipString(src, i); continue; }
+    if (c === '/' && src[i + 1] === '/') { const nl = src.indexOf('\n', i); if (nl < 0) return -1; i = nl; continue; }
+    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) return -1; i = e + 1; continue; }
+    if (c === '(') { const e = matchParen(src, i); if (e === -1) return -1; i = e; continue; }
+    if (c === '[') { const e = src.indexOf(']', i); if (e === -1) return -1; i = e; continue; }
+    if (c === '{') { const e = matchBrace(src, i); if (e === -1) return -1; return e + 1; }
+    if (c === ';') return i + 1;
+    if (c === '}' || c === ')') return -1; // ran out of the enclosing class first
+  }
+  return -1;
+}
+
+// Decorator-form bindings (`cucumber-tsflow`): `@given("...")` on a class method.
+// Cheap existence test used by classify(); the full parse below is the real one.
+const STEP_DECORATOR_RE = /@\s*(?:given|when|then)\s*\(/;
+const STEP_DECORATOR_NAMES = new Set(['given', 'when', 'then']);
+
+// Unlike a `Given(...)` call, the answer here is not the decorator — it is the
+// METHOD BODY underneath it. So a decorator binding's block spans the whole
+// member, first decorator through closing brace. Several step decorators may be
+// stacked on one method; each is reported as its own binding (they are separate
+// registered patterns) but they all carry the SAME member span, so a match on
+// any one of them cuts out the shared body rather than leaving it on display.
+function parseDecoratorBindings(src) {
+  const out = [];
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '"' || c === "'" || c === '`') { i = skipString(src, i); continue; }
+    if (c === '/' && src[i + 1] === '/') { const nl = src.indexOf('\n', i); if (nl < 0) break; i = nl; continue; }
+    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) break; i = e + 1; continue; }
+    if (c !== '@') continue;
+
+    // Consume the whole decorator stack that starts here.
+    const stack = [];
+    let j = i;
+    let ok = true;
+    for (;;) {
+      const nm = readDecoratorName(src, j);
+      if (!nm) { ok = false; break; }
+      let k = skipWsAndComments(src, nm.end);
+      let argsFrom = -1;
+      let argsTo = -1;
+      if (src[k] === '(') {
+        const close = matchParen(src, k);
+        if (close === -1) { ok = false; break; }
+        argsFrom = k + 1; argsTo = close;
+        k = close + 1;
+      }
+      stack.push({ name: nm.name, start: j, argsFrom, argsTo });
+      const nxt = skipWsAndComments(src, k);
+      if (src[nxt] === '@') { j = nxt; continue; }
+      j = nxt; break;
+    }
+    // Resume scanning just after the stack either way: a non-step stack such as
+    // `@binding()` decorates the CLASS, whose body holds the step decorators we
+    // still need to reach, so we must not skip over the member.
+    if (!ok) continue;
+    i = Math.max(i, stack[stack.length - 1].start);
+
+    const steps = stack.filter((d) => STEP_DECORATOR_NAMES.has(d.name) && d.argsFrom !== -1);
+    if (!steps.length) continue;
+    const end = memberEnd(src, j);
+    if (end === -1) continue;
+
+    let start = stack[0].start;
+    while (start > 0 && /[ \t]/.test(src[start - 1])) start--;
+    let stop = end;
+    if (src[stop] === ';') stop++;
+
+    for (const d of steps) {
+      const { pattern, isRegex } = firstArg(src.slice(d.argsFrom, d.argsTo));
+      out.push({
+        start,
+        end: stop,
+        keyword: d.name[0].toUpperCase() + d.name.slice(1),
+        pattern,
+        isRegex,
+        decorator: true,
+      });
+    }
+  }
+  return out;
+}
+
+// A third registration form: a TABLE of `[pattern, handler]` pairs gathered in an
+// array and registered in a loop somewhere else (`defs.forEach(([p, fn]) =>
+// cucumber.defineStep(p, fn))`). Step-definition LIBRARIES are written this way
+// (cucumber-mink). Pattern and body live apart here, so the entry alone is not the
+// answer: a table binding also carries the handler NAME it points at, and hold-out
+// cuts that declaration alongside the entry. Leaving it behind would hand over the
+// body verbatim under the very name the entry names.
+const STEP_TABLE_HINT_RE = /\[\s*(?:\/|['"`])/;
+// One `['/users', handler]` pair is a route table, not a step table. Requiring a
+// run of them keeps ordinary data arrays from being read as step definitions —
+// which would misfile their file as a step file and hold out from it.
+const MIN_TABLE_ENTRIES = 2;
+
+// Split an array-literal body on its top-level commas.
+function splitTopLevel(src) {
+  const parts = [];
+  let depth = 0;
+  let from = 0;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '"' || c === "'" || c === '`') { i = skipString(src, i); continue; }
+    if (c === '/' && src[i + 1] === '/') { const nl = src.indexOf('\n', i); if (nl < 0) break; i = nl; continue; }
+    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) break; i = e + 1; continue; }
+    if (c === '/') {
+      const p = prevNonSpace(src, i - 1);
+      if (p === '' || '(,=:[!&|?{;'.includes(p)) { i = skipRegexLiteral(src, i); continue; }
+    }
+    if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) depth--;
+    else if (c === ',' && depth === 0) { parts.push(src.slice(from, i)); from = i + 1; }
+  }
+  parts.push(src.slice(from));
+  if (parts.length > 1 && !parts[parts.length - 1].trim()) parts.pop(); // trailing comma
+  return parts;
+}
+
+// The local declaration a table entry points at: `click`, or a factory call that
+// builds one, `isChecked(true)`. A member expression (`actions.click`) names an
+// import rather than a body in this file, so it is not claimed — cutting the
+// import would break every other entry that shares it.
+function handlerNameOf(expr) {
+  const m = /^([A-Za-z_$][\w$]*)\s*(?:\(|$)/.exec(expr.trim());
+  return m ? m[1] : null;
+}
+
+function parseTableBindings(src) {
+  const out = [];
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '"' || c === "'" || c === '`') { i = skipString(src, i); continue; }
+    if (c === '/' && src[i + 1] === '/') { const nl = src.indexOf('\n', i); if (nl < 0) break; i = nl; continue; }
+    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) break; i = e + 1; continue; }
+    if (c === '/') {
+      const p = prevNonSpace(src, i - 1);
+      if (p === '' || '(,=:[!&|?{;'.includes(p)) { i = skipRegexLiteral(src, i); continue; }
+    }
+    if (c !== '[') continue;
+    const close = matchCodeDelim(src, i, '[', ']');
+    if (close === -1) continue;
+    // Do NOT skip past `close` when this bracket is not an entry: the enclosing
+    // `module.exports = [ ... ]` is itself an array, and the entries are inside it.
+    const parts = splitTopLevel(src.slice(i + 1, close));
+    if (parts.length !== 2) continue;
+    const head = parts[0].trim();
+    if (!/^[/'"`]/.test(head)) continue;
+    const { pattern, isRegex } = firstArg(head);
+    if (!pattern) continue;
+
+    let end = close + 1;
+    while (end < src.length && /[ \t]/.test(src[end])) end++;
+    if (src[end] === ',') end++;
+    let start = i;
+    while (start > 0 && /[ \t]/.test(src[start - 1])) start--;
+    out.push({
+      start,
+      end,
+      keyword: 'Step',
+      pattern,
+      isRegex,
+      handler: handlerNameOf(parts[1]),
+      table: true,
+    });
+    i = close;
+  }
+  return out;
+}
+
+function hasStepTable(src) {
+  return STEP_TABLE_HINT_RE.test(src) && parseTableBindings(src).length >= MIN_TABLE_ENTRIES;
+}
+
 // Parse a step-definitions source into individual binding blocks so we can hold
 // out, index, or count them without disturbing the surrounding file.
 function parseBindings(src) {
+  const bindings = parseCallBindings(src);
+  if (STEP_DECORATOR_RE.test(src)) bindings.push(...parseDecoratorBindings(src));
+  if (STEP_TABLE_HINT_RE.test(src)) {
+    const table = parseTableBindings(src);
+    if (table.length >= MIN_TABLE_ENTRIES) bindings.push(...table);
+  }
+  return bindings.sort((a, b) => a.start - b.start);
+}
+
+function parseCallBindings(src) {
   const bindings = [];
   const re = /\b(Given|When|Then|defineStep)\s*\(/g;
   let m;
@@ -983,8 +1236,15 @@ function extractTargetSteps(gherkin) {
 
   for (const raw of gherkin.split(/\r?\n/)) {
     const line = raw.trim();
-    if (inDoc) { if (line === fence) inDoc = false; continue; }
-    if (line === '"""' || line === '```') { inDoc = true; fence = line; continue; }
+    // A doc string OPENS with `"""` or ``` optionally followed by a content type
+    // (`"""ts`) and CLOSES with the bare delimiter. Requiring the opener to be
+    // bare inverted the parser on any repo that types its doc strings: the
+    // opener was read as content, the closer as an opener, and from there every
+    // real step landed "inside" a doc string and was dropped from the target
+    // set — so its binding was never held out and stayed in the prompt.
+    if (inDoc) { if (line.startsWith(fence)) inDoc = false; continue; }
+    const docFence = line.startsWith('"""') ? '"""' : line.startsWith('```') ? '```' : null;
+    if (docFence) { inDoc = true; fence = docFence; continue; }
     if (!line || line.startsWith('#') || line.startsWith('@')) continue;
 
     if (/^(Scenario Outline|Scenario Template):/i.test(line)) {
@@ -1083,12 +1343,45 @@ function classMembers(src, open, close) {
   return out;
 }
 
+// Members of an object literal used as a module's public surface —
+// `module.exports = { get(r) {}, post: async (r) => {} }`. A class body and an
+// object literal share the shorthand-method form, so classMembers already reads
+// half of this; only the `key: <callable>` form, which class syntax has no
+// equivalent of, is added here.
+function objectMembers(src, open, close) {
+  const out = classMembers(src, open, close);
+  const body = src.slice(open + 1, close);
+  const depth = depthMap(body);
+  for (const m of body.matchAll(
+    /(?:^|[,{])\s*(?:(['"])([^'"]+)\1|([A-Za-z_$][\w$]*))\s*:\s*(async\s+)?(function\s*\*?\s*[A-Za-z_$]*\s*)?\(/g)) {
+    const openParen = m.index + m[0].length - 1;
+    if (depth[openParen] !== 0) continue; // a nested literal's own members
+    const closeParen = matchParen(body, openParen);
+    if (closeParen <= openParen) continue;
+    // Without the `function` keyword this is callable only if an arrow follows;
+    // that rejects `timeout: (base * 2),`.
+    if (!m[5] && !/^\s*(?::[^=>{\n]*)?=>/.test(body.slice(closeParen + 1))) continue;
+    out.push({
+      kind: '',
+      async: !!m[4],
+      name: m[2] || m[3],
+      args: body.slice(openParen + 1, closeParen),
+    });
+  }
+  return out;
+}
+
 function extractSignatures(src) {
   const sigs = new Set();
-  const push = (kw, name, args, owner) => {
-    if (!name || JS_KEYWORDS.has(name)) return;
+  // `isMember` names sit after a `.` or a `:`, where JS keywords are legal
+  // identifiers — apickli's `Apickli.prototype.delete` is a real DSL method, not
+  // a `delete` expression. The keyword filter only guards the bare-declaration
+  // scans, where `if (`/`for (` would otherwise read as functions.
+  const push = (kw, name, args, owner, isMember = false) => {
+    if (!name || (!isMember && JS_KEYWORDS.has(name))) return;
     sigs.add(`${owner ? owner + '#' : ''}${kw}${name}(${(args || '').replace(/\s+/g, ' ').trim()})`);
   };
+  const depth = depthMap(src);
 
   for (const m of src.matchAll(/\bclass\s+([A-Za-z_$][\w$]*)/g)) {
     const brace = src.indexOf('{', m.index);
@@ -1109,13 +1402,52 @@ function extractSignatures(src) {
     const close = matchParen(src, open);
     if (close > open) push(m[1] ? 'async ' : '', m[2], src.slice(open + 1, close));
   }
-  // Top-level arrow consts.
+  // Top-level callable consts: arrow (`const open = async (u) => {}`) AND
+  // function-expression (`const getContentType = function (content) {}`) alike.
   for (const m of src.matchAll(
-    /(?:^|[\n;})])\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=\n]+)?=\s*(async\s+)?(?:<[^<>()]*>)?\s*\(/g)) {
+    /(?:^|[\n;})])\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=\n]+)?=\s*(async\s+)?(function\s*\*?\s*[A-Za-z_$]*\s*)?(?:<[^<>()]*>)?\s*\(/g)) {
     const open = m.index + m[0].length - 1;
     const close = matchParen(src, open);
-    if (close > open && /^\s*(?::[^=>{\n]*)?=>/.test(src.slice(close + 1))) {
-      push(m[2] ? 'async ' : '', m[1], src.slice(open + 1, close));
+    if (close <= open) continue;
+    if (!m[3] && !/^\s*(?::[^=>{\n]*)?=>/.test(src.slice(close + 1))) continue;
+    push(m[2] ? 'async ' : '', m[1], src.slice(open + 1, close));
+  }
+
+  // ES5 / CommonJS member surface: `Apickli.prototype.get = function (r, cb) {}`,
+  // `Thing.helper = async (a) => {}`, `exports.run = function () {}`.
+  // Without this the extractor knew only `class` bodies, `function` declarations
+  // and arrow consts, so a prototype-style DSL was reduced to its constructor:
+  // apickli's 45 `Apickli.prototype.*` methods — the entire API its steps reach
+  // through `this.apickli` — were missing from the PUBLIC SURFACE INDEX, and the
+  // "no callable surface" warning could not fire because the constructor WAS
+  // found.
+  for (const m of src.matchAll(
+    /(?:^|[\n;})])\s*(?:module\.)?([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)\s*=\s*(async\s+)?(function\s*\*?\s*[A-Za-z_$]*\s*)?\(/g)) {
+    const open = m.index + m[0].length - 1;
+    const close = matchParen(src, open);
+    if (close <= open) continue;
+    if (!m[3] && !/^\s*(?::[^=>{\n]*)?=>/.test(src.slice(close + 1))) continue;
+    // `X.prototype.m = ...` is a class surface wherever it sits (some modules
+    // wrap their whole body in an IIFE). Anything else must be top level, or a
+    // local `options.onFail = () => {}` would enter the catalog as public API.
+    if (!/\.prototype\./.test(m[1]) && depth[open] !== 0) continue;
+    const parts = m[1].split('.');
+    const name = parts.pop();
+    const owner = parts.filter((p) => !['prototype', 'exports', 'this'].includes(p)).pop() || '';
+    push(m[2] ? 'async ' : '', name, src.slice(open + 1, close), owner, true);
+  }
+
+  // Object-literal surface: `module.exports = {...}`, `Thing.prototype = {...}`,
+  // `const helpers = {...}` — how a CommonJS helper module usually presents itself.
+  for (const m of src.matchAll(
+    /(?:^|[\n;})])\s*(?:(?:module\.)?exports|(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)|([A-Za-z_$][\w$]*)\.prototype)\s*(?::[^=\n]+)?=\s*\{/g)) {
+    const brace = m.index + m[0].length - 1;
+    if (depth[brace] !== 0) continue;
+    const end = matchDelim(src, brace, '{', '}');
+    if (end <= brace) continue;
+    for (const mem of objectMembers(src, brace, end)) {
+      push((mem.kind ? mem.kind + ' ' : '') + (mem.async ? 'async ' : ''),
+        mem.name, mem.args, m[2] || m[1] || '', true);
     }
   }
   return [...sigs];
@@ -1193,6 +1525,43 @@ function isBalanced(text) {
   return d === 0;
 }
 
+// End of a `= function (…) {…}` / `= (…) => {…}` / `= x => {…}` initialiser,
+// including its terminating `;`. -1 when the initialiser is not one of those
+// (an expression-bodied arrow that fits on its line is the single-line rule's).
+function functionInitialiserEnd(src, k) {
+  let i = skipWsAndComments(src, k);
+  if (/^async[\s(]/.test(src.slice(i, i + 6))) i = skipWsAndComments(src, i + 5);
+  let body;
+  if (/^function[\s*(]/.test(src.slice(i, i + 9))) {
+    i = skipWsAndComments(src, i + 8);
+    if (src[i] === '*') i = skipWsAndComments(src, i + 1);
+    while (i < src.length && /[\w$]/.test(src[i])) i++; // optional name
+    i = skipWsAndComments(src, i);
+    if (src[i] !== '(') return -1;
+    const cp = matchCodeDelim(src, i, '(', ')');
+    if (cp === -1) return -1;
+    body = skipWsAndComments(src, cp + 1);
+  } else {
+    if (src[i] === '(') {
+      const cp = matchCodeDelim(src, i, '(', ')');
+      if (cp === -1) return -1;
+      i = skipWsAndComments(src, cp + 1);
+    } else if (/[A-Za-z_$]/.test(src[i] || '')) {
+      while (i < src.length && /[\w$]/.test(src[i])) i++;
+      i = skipWsAndComments(src, i);
+    } else return -1;
+    if (!src.startsWith('=>', i)) return -1;
+    body = skipWsAndComments(src, i + 2);
+  }
+  if (src[body] !== '{') return -1;
+  const close = matchCodeDelim(src, body, '{', '}');
+  if (close === -1) return -1;
+  let end = close + 1;
+  while (end < src.length && /[ \t]/.test(src[end])) end++;
+  if (src[end] === ';') end++;
+  return end;
+}
+
 function collectTopLevelDecls(src) {
   const depth = depthMap(src);
   const decls = [];
@@ -1231,6 +1600,16 @@ function collectTopLevelDecls(src) {
     const endBrace = matchDelim(src, brace, '{', '}');
     if (endBrace < 0) continue;
     add(m.index, endBrace + 1, [m[2]], !!m[1]);
+  }
+  // const/let/var whose initialiser is a function spanning several lines:
+  //   `const click = function (sel) { … };`   `const isChecked = e => { … };`
+  // The single-line rule below cannot see these — its `isBalanced` guard rejects
+  // an unclosed first line — and in a table-form repo this declaration IS the
+  // step body, the one thing hold-out exists to remove.
+  for (const m of src.matchAll(/^[ \t]*(export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=[ \t]*/gm)) {
+    const end = functionInitialiserEnd(src, m.index + m[0].length);
+    if (end < 0) continue;
+    add(m.index, end, [m[2]], !!m[1]);
   }
   // single-line const/let/var (`let registerPage: RegisterPage;`)
   for (const m of src.matchAll(/^[ \t]*(export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)[^\n]*$/gm)) {
@@ -1271,6 +1650,15 @@ function pruneResidue(src) {
   return { text: out, removed };
 }
 
+// The top-level declarations that a set of table bindings' handlers resolve to.
+function handlerDeclSpans(src, bindings) {
+  const names = new Set(bindings.map((b) => b.handler).filter(Boolean));
+  if (!names.size) return [];
+  return collectTopLevelDecls(src)
+    .filter((d) => d.names.some((n) => names.has(n)))
+    .map((d) => ({ start: d.start, end: d.end }));
+}
+
 function applyHoldout(stepFiles, targetSteps, paramTypes, problems, { prune = true } = {}) {
   const perFile = new Map();
   const removed = [];
@@ -1278,15 +1666,35 @@ function applyHoldout(stepFiles, targetSteps, paramTypes, problems, { prune = tr
     const src = read(f);
     const targets = parseBindings(src)
       .filter((b) => bindingMatchesAny(b, targetSteps, paramTypes, problems));
+    // A table binding's body is not inside its entry — it is the handler
+    // declaration the entry names, further up the same file. Cut both. A handler
+    // a SURVIVING entry also points at goes too: the two entries share one
+    // implementation, so leaving it would show the answer under the other
+    // pattern. Over-cutting costs a dangling reference; under-cutting leaks.
+    const blocks = targets.map((b) => ({ start: b.start, end: b.end }))
+      .concat(handlerDeclSpans(src, targets));
+    // Stacked decorators on ONE method are separate bindings over a SHARED
+    // member span, so the blocks to cut can overlap. Merge them first: cutting
+    // the same span twice would splice at stale offsets and shred the file.
+    const spans = [];
+    for (const b of blocks.sort((a, z) => a.start - z.start || z.end - a.end)) {
+      const last = spans[spans.length - 1];
+      if (last && b.start < last.end) { last.end = Math.max(last.end, b.end); continue; }
+      spans.push({ start: b.start, end: b.end });
+    }
+    // Record in SOURCE order — the truth dump is read side by side with the
+    // repo's own file, so it must run the same way down the page.
+    for (const sp of spans) removed.push({ file: f, text: src.slice(sp.start, sp.end) });
+    // Splice in REVERSE order, so removing one binding cannot shift the offsets
+    // of the ones not yet removed.
     let cleaned = src;
-    for (const b of targets.slice().sort((a, z) => z.start - a.start)) {
-      removed.push({ file: f, text: src.slice(b.start, b.end) });
-      cleaned = cleaned.slice(0, b.start) + cleaned.slice(b.end);
+    for (const sp of spans.slice().reverse()) {
+      cleaned = cleaned.slice(0, sp.start) + cleaned.slice(sp.end);
     }
     // Also strip COMMENTED-OUT copies of a target binding — a repo that left an
     // old version behind would otherwise leak the answer as a comment.
     cleaned = stripCommentedTargets(cleaned, targetSteps, paramTypes, problems);
-    if (targets.length && prune) {
+    if (spans.length && prune) {
       const pruned = pruneResidue(cleaned);
       cleaned = pruned.text;
       if (pruned.removed.length && problems) {
@@ -1543,6 +1951,19 @@ function resolveGherkin(args) {
   return s.trimEnd();
 }
 
+// Every slot the builder knows how to fill, as thunks. The TEMPLATE decides
+// which ones exist in the prompt: a slot the template does not mention is never
+// computed, and a `{{FOO}}` the builder cannot fill is reported instead of being
+// shipped verbatim to the model. That way editing the template — dropping a
+// section, reordering, renaming — needs no matching edit here, and a typo in a
+// slot name cannot silently survive into a prompt.
+//
+// DSL_USAGE (observed call shapes) is currently unused: the template dropped its
+// section and now tells the model to reach the DSL the way EXISTING STEP DEFS
+// do. It stays available so the section can be restored by editing the template
+// alone.
+const REQUIRED_SLOTS = ['GHERKIN'];
+
 function buildPrompt(d, gherkin, templatePath, { holdout = true, prune = true } = {}) {
   // Custom parameter types must be known BEFORE matching: without `{role}`'s
   // regexp we cannot tell whether a binding covers a target step.
@@ -1567,31 +1988,47 @@ function buildPrompt(d, gherkin, templatePath, { holdout = true, prune = true } 
   // boilerplate teaches nothing, while its `// ---- path ----` header still
   // points at where the answer used to live. Kept only if it exports something
   // another step file might import.
-  const kept = d.stepFiles
-    .map((f) => [f, srcOf(f)])
-    .filter(([, src]) => src.trim().length
-      && (!prune || parseBindings(src).length > 0 || /^[ \t]*export\s/m.test(src)));
-  const existingBodies = kept.length
-    ? kept.map(([f, src]) => fenceFile(d.repo, f, src)).join('\n')
-    : '// (none discovered in this repo)';
-
-  const values = {
-    GHERKIN: gherkin,
-    DSL_CATALOG: sectionFromFiles(d.repo, d.dslFiles, { withIndex: true }),
-    DSL_USAGE: observedCallsBlock(d.stepFiles, srcOf, d.ctx, d.dslReachable),
-    PARAMETER_TYPES: parameterTypesBlock(paramTypes, d.repo),
-    REGISTERED_STEPS: registeredIndex(d.stepFiles, srcOf, d.repo),
-    EXISTING_STEP_DEFS: existingBodies,
-    WORLD_DEFINITION: worldAll.length
-      ? sectionFromFiles(d.repo, worldAll)
-      : '// No custom World was found. `this` is the default cucumber-js World.\n'
-        + '// Share per-scenario state by assigning onto `this` inside a step body.',
-    CONSTANTS: constantsSection(d),
+  const existingBodies = () => {
+    const kept = d.stepFiles
+      .map((f) => [f, srcOf(f)])
+      .filter(([, src]) => src.trim().length
+        && (!prune || parseBindings(src).length > 0 || /^[ \t]*export\s/m.test(src)));
+    return kept.length
+      ? kept.map(([f, src]) => fenceFile(d.repo, f, src)).join('\n')
+      : '// (none discovered in this repo)';
   };
 
-  let out = loadTemplate(templatePath, problems.template);
-  for (const [k, v] of Object.entries(values)) {
-    out = out.split(`{{${k}}}`).join(v);
+  const slots = {
+    GHERKIN: () => gherkin,
+    DSL_CATALOG: () => sectionFromFiles(d.repo, d.dslFiles, { withIndex: true }),
+    DSL_USAGE: () => observedCallsBlock(d.stepFiles, srcOf, d.ctx, d.dslReachable),
+    PARAMETER_TYPES: () => parameterTypesBlock(paramTypes, d.repo),
+    REGISTERED_STEPS: () => registeredIndex(d.stepFiles, srcOf, d.repo),
+    EXISTING_STEP_DEFS: existingBodies,
+    WORLD_DEFINITION: () => (worldAll.length
+      ? sectionFromFiles(d.repo, worldAll)
+      : '// No custom World was found. `this` is the default cucumber-js World.\n'
+        + '// Share per-scenario state by assigning onto `this` inside a step body.'),
+    CONSTANTS: () => constantsSection(d),
+  };
+
+  const template = loadTemplate(templatePath, problems.template);
+  const filled = new Map();
+  // A function replacement is used so `$&`, `$1` etc. inside a repo's own source
+  // are inserted literally rather than interpreted as substitution patterns.
+  const out = template.replace(/\{\{([A-Z0-9_]+)\}\}/g, (whole, name) => {
+    if (!(name in slots)) {
+      problems.template.push(`template slot {{${name}}} is not one the builder fills `
+        + `(known: ${Object.keys(slots).join(', ')}) — it was left in the prompt verbatim.`);
+      return whole;
+    }
+    if (!filled.has(name)) filled.set(name, slots[name]());
+    return filled.get(name);
+  });
+  for (const name of REQUIRED_SLOTS) {
+    if (!filled.has(name)) {
+      problems.template.push(`template has no {{${name}}} slot — the prompt is missing it.`);
+    }
   }
   return { prompt: out, heldOut: ho.removed, problems };
 }
