@@ -1,4 +1,8 @@
-# Original feature
+# Test case 1
+
+## Original
+
+```gherkin
 @register
 Feature: Scenarios related to register user
 
@@ -17,7 +21,11 @@ Feature: Scenarios related to register user
             | firstName | lastName | email              | telephone  | password | confirmPassword | subscribe |
             | John      | Doe      | john_{0}@email.com | 9876543210 | test321  | test321         | yes       |
             | Jane      | Doe      | jane_{0}@email.com | 4321098765 | test123  | test123         | no        |
-# Fixed feature
+```
+
+## Fixed
+
+```gherkin
 @register
 Feature: Scenarios related to user registration
 
@@ -39,3 +47,4 @@ Feature: Scenarios related to user registration
             | firstName | lastName | email                | telephone  | password | confirmPassword | subscribe |
             | John      | Doe      | john12345@email.com  | 9876543210 | test321  | test321         | yes       |
             | Jane      | Doe      | jane67890@email.com  | 4321098765 | test123  | test123         | no        |
+```

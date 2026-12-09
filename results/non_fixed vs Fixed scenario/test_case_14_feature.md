@@ -1,4 +1,8 @@
-# Original feature
+# Test case 14
+
+## Original
+
+```gherkin
 Feature: Support for Cucumber hooks
 
     Scenario: Binding a before hook
@@ -611,7 +615,11 @@ Feature: Support for Cucumber hooks
             .before hook executed
             step has executed
             """
-# Fixed feature
+```
+
+## Fixed
+
+```gherkin
 Feature: Support for Cucumber hooks
 
     # Assumption: Each scenario runs in an isolated temporary project.
@@ -1226,3 +1234,4 @@ Feature: Support for Cucumber hooks
             .before hook executed
             step has executed
             """
+```

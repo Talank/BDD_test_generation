@@ -1,4 +1,8 @@
-# Original feature
+# Test case 7
+
+## Original
+
+```gherkin
 Feature: Delete a user
 
   Background: Existing user
@@ -11,7 +15,11 @@ Feature: Delete a user
   Scenario: I can delete a user
     Given I send a request to delete my user
     Then I cannot see my user in a list of all users
-# Fixed feature
+```
+
+## Fixed
+
+```gherkin
 Feature: Delete a user
 
   Background: Existing user
@@ -29,3 +37,4 @@ Feature: Delete a user
     When I send a request to retrieve all users
     Then the response status code is 200
     And the list of all users does not contain the created user's ID
+```

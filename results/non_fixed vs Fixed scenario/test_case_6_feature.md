@@ -1,4 +1,8 @@
-# Original feature
+# Test case 6
+
+## Original
+
+```gherkin
 Feature: Create a user
 
   @user
@@ -25,7 +29,11 @@ Feature: Create a user
       | johng@mail.com | England | 123         | 29145      |
       | johng@mail.com | England | Road Avenue | @          |
       | #@!$           | $#@1    | %542        | !321       |
-# Fixed feature
+```
+
+## Fixed
+
+```gherkin
 Feature: Create a user
 
   @user
@@ -59,3 +67,4 @@ Feature: Create a user
       | johng@mail.com | England | 123         | 29145      |
       | johng@mail.com | England | Road Avenue | @          |
       | #@!$           | $#@1    | %542        | !321       |
+```

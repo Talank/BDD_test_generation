@@ -25,6 +25,7 @@ is written once and shared by every scenario that uses it.
    - a number → `{int}` or `{float}`
    - a bare word that varies → a PARAMETER TYPE, or `{word}`
    - anything else → leave as plain text
+
    `{string}` only matches quoted text. Using it on a bare word means the step
    never matches at runtime.
 6. **Pass values through.** Captured parameters go straight to the DSL call —
