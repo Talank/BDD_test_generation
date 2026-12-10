@@ -1,26 +1,28 @@
-Fix this Gherkin scenario so it matches its step definitions. Keep the original intent.
+You are fixing a Gherkin scenario that is inadequate or ambiguous for automated code generation.
 
-Compare each step with its step-definition code, and fix the problems that may include the following:
+Goal: revise the scenario so a code generator could implement it without guessing, while preserving the original intent.
 
-1. Wrong keyword: use Given for setup, When for the action, Then for the check.
-2. Hidden actions: if the code does more than the step says (extra clicks,
-   submit, waits), show it in the step text or add steps.
-3. Hidden checks in Given/When: if setup or action code also asserts
-   something, move that check into its own Then step.
-4. Vague Then: say exactly what the code checks. Every Then must be
-   observable.
-5. Hidden counts: if the code checks an exact number ("exactly once",
-   "exactly 3"), put it in the step.
-6. Dependence on another scenario or file: merge the scenarios or add the
-   missing setup steps so this one runs on its own.
+Check for and fix:
 
+Missing preconditions or implicit state (what must exist before the scenario runs)
+Vague actions (who does what, with which inputs)
+Unverifiable outcomes ("Then it works", "the user is happy"). Make every Then observable and checkable.
+Missing or placeholder test data (use concrete values or Examples tables)
+Ambiguous terms or inconsistent naming of the same thing
+Steps that combine multiple actions or assertions
 
+Rules:
 
+Make minimal changes. Do not add new features or behavior beyond what the scenario implies.
+If you must assume something to fill a gap, state it explicitly as an assumption.
+If a gap cannot be resolved without domain knowledge, flag it instead of inventing an answer.
 
-Return only the revised scenario.
+Return only the Revised scenario
 
 Original scenario:
-{{scenario}}
+```gherkin
+```
 
 Developer written step-definitions:
-{{step_definitions}}
+```ts
+```
