@@ -4,11 +4,11 @@ Goal: revise the scenario so a code generator could implement it without guessin
 
 Check for and fix:
 
-Missing preconditions or implicit state (what must exist before the scenario runs)
-Vague actions (who does what, with which inputs)
-Unverifiable outcomes ("Then it works", "the user is happy"). Make every Then observable and checkable.
-Missing or placeholder test data (use concrete values or Examples tables)
-Ambiguous terms or inconsistent naming of the same thing
+Missing preconditions or implicit state (what must exist before the scenario runs) <br>
+Vague actions (who does what, with which inputs)<br>
+Unverifiable outcomes ("Then it works", "the user is happy"). Make every Then observable and checkable.<br>
+Missing or placeholder test data (use concrete values or Examples tables)<br>
+Ambiguous terms or inconsistent naming of the same thing<br>
 Steps that combine multiple actions or assertions
 
 Rules:
