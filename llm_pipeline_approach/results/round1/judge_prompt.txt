@@ -1,0 +1,16 @@
+You are an independent reviewer doing a manual code comparison. Work only on local files. Do not run tests, git, or any network or publishing tools. Write only the one output file named below.
+
+Folder: <workspace>/Agent_works/approach1_pipeline/judge/
+It has subfolders S1..S11. Each has developer.<ext> (the developer's Cucumber step definitions for one scenario; TypeScript, JavaScript or Java) and candidate_A.<ext> .. candidate_F.<ext> (step definitions written by someone else for the same scenario). Every step pattern has been replaced by '<step N>' so you can line steps up by number.
+
+Do NOT read any other folder under Agent_works except repos/ (the projects' source code, read-only, if you need to know what a called function does). In particular, do not open approach1_pipeline/outputs, approach2_agentic, approach3_without_step_defs, experiments, subjects, docs, or any *.json, *.csv or *.eval.* file. The comparison must be blind.
+
+For each candidate, decide whether it tests the same thing as developer.<ext>. Compare step by step:
+- setup: does it build the same state and test data (including any randomisation, defaults, extra UI actions)?
+- main call: does it call the same application action (same endpoint, method or page action, same arguments)?
+- check: does it assert the same things, no more and no less (same status codes, same fields or messages, same counts: "exactly 1" vs "at least 1" is a difference)? Also note assertions placed in a setup or action step.
+Ignore style, naming, imports, helper structure, logging, and equivalent ways of writing the same check.
+
+Write <workspace>/Agent_works/approach1_pipeline/judge/verdicts.csv with the columns:
+subject,candidate,verdict,differences
+verdict is "same" or "different". differences is a short semicolon-separated list like "step 3: no 204 status assertion" (empty if same). Quote fields that contain commas. One row per candidate (66 rows). Then reply with a short summary: counts per subject and the main kinds of differences you saw.

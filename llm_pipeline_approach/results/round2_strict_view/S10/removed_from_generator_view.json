@@ -1,0 +1,110 @@
+{
+  "id": "S10",
+  "project": "teswiz",
+  "repo": "repos/teswiz",
+  "test_dirs": [
+    "src/test/java"
+  ],
+  "rule": "removed = test-code declarations referenced by held bindings or removed code and nowhere in the remaining code (name-based, transitive, fixpoint; imports/export-name lines are not uses; strings count as uses)",
+  "held_bindings": [
+    {
+      "file": "src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java",
+      "pattern": "I send GET request for crypto {string}",
+      "lines": [
+        24,
+        27
+      ],
+      "source": "@Given(\"I send GET request for crypto {string}\")\n    public void iSendGETRequestWithValidCryptoSymbol(String symbol) {\n        jsonResponse = new CryptoAPIBL().getDataUsingCryptoSymbol(symbol);\n    }"
+    },
+    {
+      "file": "src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java",
+      "pattern": "price change percentage should be less than {int}",
+      "lines": [
+        34,
+        37
+      ],
+      "source": "@Then(\"price change percentage should be less than {int}\")\n    public void iVerifyPriceChangePercentageIsLessThan(int maxPriceChangePercent) {\n        new CryptoAPIBL().verifyPriceChangePercent(jsonResponse, maxPriceChangePercent);\n    }"
+    }
+  ],
+  "removed": [
+    {
+      "file": "src/test/java/com/znsio/teswiz/businessLayer/cryptoAPI/CryptoAPIBL.java",
+      "kind": "method",
+      "name": "getDataUsingCryptoSymbol",
+      "qualname": "CryptoAPIBL.getDataUsingCryptoSymbol",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'I send GET request for crypto {string}' (src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java:24)"
+      ],
+      "lines": [
+        19,
+        25
+      ],
+      "source": "public HttpResponse<JsonNode> getDataUsingCryptoSymbol(String symbol) {\n        LOGGER.info(\"Getting crypto currency data for last 24-Hrs\");\n        HttpResponse<JsonNode> jsonResponse= UnirestService.getHttpResponseWithQueryParameter(base_URL, \"symbol\", symbol);\n        assertThat(jsonResponse.getStatus()).as(\"API status code incorrect!\")\n                .isEqualTo(200);\n        return jsonResponse;\n    }"
+    },
+    {
+      "file": "src/test/java/com/znsio/teswiz/businessLayer/cryptoAPI/CryptoAPIBL.java",
+      "kind": "method",
+      "name": "verifyPriceChangePercent",
+      "qualname": "CryptoAPIBL.verifyPriceChangePercent",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'price change percentage should be less than {int}' (src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java:34)"
+      ],
+      "lines": [
+        36,
+        43
+      ],
+      "source": "public CryptoAPIBL verifyPriceChangePercent(HttpResponse<JsonNode> jsonResponse, int maxPriceChangePercent) {\n        LOGGER.info(\"Verifying price change percent is less than \"+maxPriceChangePercent);\n        double priceChangePercent = Double.parseDouble(jsonResponse.getBody().getObject().getString(\"priceChangePercent\"));\n        assertThat(priceChangePercent)\n                .as(\"Price change percent value more than expected maximum value!\")\n                .isLessThan(maxPriceChangePercent);\n        return this;\n    }"
+    },
+    {
+      "file": "src/test/java/com/znsio/teswiz/businessLayer/cryptoAPI/CryptoAPIBL.java",
+      "kind": "field",
+      "name": "base_URL",
+      "qualname": "CryptoAPIBL.base_URL",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed method CryptoAPIBL.getDataUsingCryptoSymbol (src/test/java/com/znsio/teswiz/businessLayer/cryptoAPI/CryptoAPIBL.java)"
+      ],
+      "lines": [
+        17,
+        17
+      ],
+      "source": "private final String base_URL = testData.get(\"url\").toString();"
+    },
+    {
+      "file": "src/test/java/com/znsio/teswiz/businessLayer/cryptoAPI/CryptoAPIBL.java",
+      "kind": "field",
+      "name": "testData",
+      "qualname": "CryptoAPIBL.testData",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed field CryptoAPIBL.base_URL (src/test/java/com/znsio/teswiz/businessLayer/cryptoAPI/CryptoAPIBL.java)"
+      ],
+      "lines": [
+        16,
+        16
+      ],
+      "source": "private final Map<String, Object> testData = Runner.getTestDataAsMap(\"Crypto_API\");"
+    }
+  ],
+  "kept_notes": [],
+  "edited_files": [
+    "src/test/java/com/znsio/teswiz/businessLayer/cryptoAPI/CryptoAPIBL.java",
+    "src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java"
+  ],
+  "deleted_files": [],
+  "unused_imports_removed": {
+    "src/test/java/com/znsio/teswiz/businessLayer/cryptoAPI/CryptoAPIBL.java": [
+      "Runner",
+      "UnirestService",
+      "Map"
+    ],
+    "src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java": [
+      "Given"
+    ]
+  },
+  "feature_file_edited": "src/test/resources/com/znsio/teswiz/features/cyptoAPI.feature",
+  "original_steps_still_bound_in_view": [],
+  "view_compile_notes": []
+}

@@ -1,0 +1,43 @@
+{
+  "subject": "S6",
+  "project": "ALKiln",
+  "scenario": "I can match JSON page var to str",
+  "scenario_changed": true,
+  "smelly": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.656,
+    "embedding_cosine": 0.8139,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.6274,
+    "embedding_cosine": 0.7092,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "identified_smells": [
+    "Misplaced Action"
+  ]
+}

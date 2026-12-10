@@ -1,0 +1,2 @@
+- Then('I send a request to delete my user', async function (this: ICustomWorld) {
++ Then('I send a request to delete my user and receive a 204 No Content response', async function (this: ICustomWorld) {

@@ -1,0 +1,2 @@
+- Then('I send a request to delete my user', async function (this: ICustomWorld) {
++ Then('I successfully send a request to delete my user', async function (this: ICustomWorld) {

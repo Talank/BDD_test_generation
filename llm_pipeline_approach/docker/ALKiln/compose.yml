@@ -1,0 +1,17 @@
+# One ALKiln scenario against the local docassemble server (start it first: sh docker/ALKiln/server.sh).
+services:
+  runner:
+    build: .
+    image: bdd-eval/alkiln
+    env_file: [{path: project.env, required: false}]
+    environment:
+      {DOCASSEMBLE_DEVELOPER_API_KEY: abcd1234abcd1234abcd5678abdc5678, SERVER_URL: "http://docassemble",
+       SERVER_RELOAD_TIMEOUT_SECONDS: "300", MAX_SECONDS_FOR_SETUP: "600", _ORIGIN: local,
+       USER1_EMAIL: admin@example.com, USER1_PASSWORD: "@123abcdefg", NORMAL_USER_EMAIL: alkiln@example.com,
+       NORMAL_USER_PASSWORD: "User123^", WRONG_EMAIL: wrong_email@example.com, WRONG_PASSWORD: wrong_password,
+       INVALID_API_KEY: invalidAPIkey, SECRET_VAR1: secret-var1-value, SECRET_VAR2: secret-var2-value,
+       SECRET_FOR_MISSING_FIELD: secret for missing field, SECRET_INVALID_THERE_IS_ANOTHER: invalid value for there_is_another,
+       EMPTY_STRING: ""}
+    networks: [da]
+networks:
+  da: {external: true, name: alkiln-da_default}

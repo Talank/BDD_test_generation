@@ -1,0 +1,5 @@
+services:
+  runner:
+    build: .
+    image: bdd-eval/teswiz
+    environment: {CONFIG: ./configs/api_local_config.properties, PLATFORM: api, RUN_IN_CI: "true", TAG: "@evalTarget"}

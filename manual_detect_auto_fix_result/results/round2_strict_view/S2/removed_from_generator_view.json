@@ -1,0 +1,69 @@
+{
+  "id": "S2",
+  "project": "fastify-boilerplate",
+  "repo": "repos/fastify-boilerplate",
+  "test_dirs": [
+    "tests"
+  ],
+  "rule": "removed = test-code declarations referenced by held bindings or removed code and nowhere in the remaining code (name-based, transitive, fixpoint; imports/export-name lines are not uses; strings count as uses)",
+  "held_bindings": [
+    {
+      "file": "tests/user/user.steps.ts",
+      "pattern": "^user profile data$",
+      "lines": [
+        11,
+        13
+      ],
+      "source": "Given(/^user profile data$/, function (this: ICustomWorld, table) {\n  this.context.createUserDto = table.hashes()[0];\n});"
+    },
+    {
+      "file": "tests/user/user.steps.ts",
+      "pattern": "I send a request to create a user",
+      "lines": [
+        15,
+        21
+      ],
+      "source": "When('I send a request to create a user', async function (this: ICustomWorld) {\n  this.context.latestResponse = await this.server.inject({\n    method: 'POST',\n    url: '/api/v1/users',\n    body: this.context.createUserDto,\n  });\n});"
+    },
+    {
+      "file": "tests/user/user.steps.ts",
+      "pattern": "I receive my user ID",
+      "lines": [
+        23,
+        25
+      ],
+      "source": "Then('I receive my user ID', function (this: ICustomWorld) {\n  assert.deepStrictEqual(typeof this.context.latestResponse!.json().id, 'string');\n});"
+    },
+    {
+      "file": "tests/user/user.steps.ts",
+      "pattern": "I can see my user in a list of all users",
+      "lines": [
+        27,
+        37
+      ],
+      "source": "Then('I can see my user in a list of all users', async function (this: ICustomWorld) {\n  const response = await this.server.inject({\n    method: 'GET',\n    url: '/api/v1/users',\n  });\n  const users = response.json<Paginated<UserModel>>();\n  assert.strictEqual(\n    users.data.some((item) => item.id === this.context.latestResponse!.json().id),\n    true,\n  );\n});"
+    }
+  ],
+  "removed": [],
+  "kept_notes": [
+    {
+      "file": "tests/support/custom-world.ts",
+      "kind": "interface_member",
+      "name": "TestContext.createUserDto",
+      "kept": true,
+      "note": "type member used only by held/removed code; kept (types are not in scope)",
+      "referenced_from": [
+        "held binding 'I send a request to create a user' (tests/user/user.steps.ts:15)",
+        "held binding '^user profile data$' (tests/user/user.steps.ts:11)"
+      ]
+    }
+  ],
+  "edited_files": [
+    "tests/user/user.steps.ts"
+  ],
+  "deleted_files": [],
+  "unused_imports_removed": {},
+  "feature_file_edited": "tests/user/create-user/create-user.feature",
+  "original_steps_still_bound_in_view": [],
+  "view_compile_notes": []
+}

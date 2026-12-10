@@ -1,0 +1,62 @@
+{
+  "id": "S7",
+  "repo_url": "https://github.com/SuffolkLITLab/ALKiln.git",
+  "sha": "5b91c19a64cacb9221431b46e3b8abcf2ae822e9",
+  "feature_file": "docassemble/ALKilnTests/data/sources/observation_steps.feature",
+  "scenario": "I take a screenshot of the signature",
+  "app_dir": "",
+  "manual_smells": "Unverified Action; Misplaced Action",
+  "project": "ALKiln",
+  "repo": "repos/ALKiln",
+  "ext": ".js",
+  "target": "lib/generated.steps.js",
+  "feature_dir": "docassemble/ALKilnTests/data/sources",
+  "runnable": false,
+  "steps": [
+    {
+      "step": "Given I start the interview at \"test_signature.yml\"",
+      "file": "lib/steps.js",
+      "pattern": "I start the interview at \"([^\"]+)\""
+    },
+    {
+      "step": "And I sign",
+      "file": "lib/steps.js",
+      "pattern": "^I sign$"
+    },
+    {
+      "step": "And I take a screenshot",
+      "file": "lib/steps.js",
+      "pattern": "I take a (?:screenshot|pic) ?(?:named \"([^\"]+)\")?"
+    },
+    {
+      "step": "Then I tap to continue",
+      "file": "lib/steps.js",
+      "pattern": "I tap to continue"
+    },
+    {
+      "step": "Given I start the interview at \"test_signature.yml\"",
+      "file": "lib/steps.js",
+      "pattern": "I start the interview at \"([^\"]+)\""
+    },
+    {
+      "step": "When I sign with the name \"David\"",
+      "file": "lib/steps.js",
+      "pattern": "I sign with the name {string}"
+    },
+    {
+      "step": "And I take a screenshot",
+      "file": "lib/steps.js",
+      "pattern": "I take a (?:screenshot|pic) ?(?:named \"([^\"]+)\")?"
+    },
+    {
+      "step": "Then I tap to continue",
+      "file": "lib/steps.js",
+      "pattern": "I tap to continue"
+    },
+    {
+      "step": "Then the question id should be \"the end\"",
+      "file": "lib/steps.js",
+      "pattern": "the (?:question|page|screen) id should be \"([^\"]+)\""
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "status": "reused",
+  "reused_from_round1": "approach1_pipeline/outputs/S7/fixed",
+  "same_text_as": null,
+  "code": "S7/fixed_pipeline/gen1.js"
+}

@@ -1,0 +1,14 @@
+{
+  "lexical_cosine": 0.8597,
+  "embedding_cosine": 0.952,
+  "passed": "4/4",
+  "run_log_same": true,
+  "first_difference": null,
+  "coverage_jaccard": 1.0,
+  "coverage_only_developer": 0,
+  "coverage_only_generated": 0,
+  "mutants_killed": "26/26",
+  "mutants_same": true,
+  "mutants_missed": [],
+  "match": true
+}

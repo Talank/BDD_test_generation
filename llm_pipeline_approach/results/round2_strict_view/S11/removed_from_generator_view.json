@@ -1,0 +1,127 @@
+{
+  "id": "S11",
+  "project": "teswiz",
+  "repo": "repos/teswiz",
+  "test_dirs": [
+    "src/test/java"
+  ],
+  "rule": "removed = test-code declarations referenced by held bindings or removed code and nowhere in the remaining code (name-based, transitive, fixpoint; imports/export-name lines are not uses; strings count as uses)",
+  "held_bindings": [
+    {
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "I create a new post",
+      "lines": [
+        25,
+        28
+      ],
+      "source": "@Given(\"I create a new post\")\n    public void iCreateAPost() {\n        new JsonPlaceHolderBL().createPost();\n    }"
+    },
+    {
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "I modify title of the created post",
+      "lines": [
+        29,
+        32
+      ],
+      "source": "@And(\"I modify title of the created post\")\n    public void iUpdateTitleOfThePost() {\n        jsonObject = new JsonPlaceHolderBL().updatePost();\n    }"
+    },
+    {
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "the title of the post should be updated",
+      "lines": [
+        34,
+        38
+      ],
+      "source": "@Then(\"the title of the post should be updated\")\n    public void verifyTitleUpdated() {\n        new JsonPlaceHolderBL().verifyPostUpdatedSuccessfully(jsonObject);\n\n    }"
+    },
+    {
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "I delete the modified post",
+      "lines": [
+        40,
+        43
+      ],
+      "source": "@When(\"I delete the modified post\")\n    public void iDeleteThePost() {\n        statusCode= new JsonPlaceHolderBL().deletePost();\n    }"
+    },
+    {
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "the post should be deleted successfully",
+      "lines": [
+        46,
+        49
+      ],
+      "source": "@Then(\"the post should be deleted successfully\")\n    public void thePostShouldBeDeletedSuccessfully() {\n        new JsonPlaceHolderBL().verifyIfPostDeleted(statusCode);\n    }"
+    }
+  ],
+  "removed": [
+    {
+      "file": "src/test/java/com/znsio/teswiz/businessLayer/restUser/JsonPlaceHolderBL.java",
+      "kind": "class",
+      "name": "JsonPlaceHolderBL",
+      "qualname": "JsonPlaceHolderBL",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'I create a new post' (src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java:25)",
+        "held binding 'I delete the modified post' (src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java:40)",
+        "held binding 'I modify title of the created post' (src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java:29)",
+        "held binding 'the post should be deleted successfully' (src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java:46)",
+        "held binding 'the title of the post should be updated' (src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java:34)"
+      ],
+      "lines": [
+        16,
+        64
+      ],
+      "source": "public class JsonPlaceHolderBL {\n\n    private static final Logger LOGGER = LogManager.getLogger(WeatherAPIBL.class.getName());\n    private final Map<String, Object> testData = Runner.getTestDataAsMap(\"RestUser_API\");\n    private final String base_URL = testData.get(\"url\").toString();\n\n    public JsonPlaceHolderBL createPost() {\n        Object jsonBody = testData.get(\"postBody\");\n        LOGGER.info(\"Creating a post\");\n        HttpResponse<JsonNode> jsonResponse = UnirestService.postHttpRequest(base_URL,jsonBody);\n        assertThat(jsonResponse.getStatus()).as(\"Received API status code for POST method incorrect!\")\n                .isEqualTo(201);\n        LOGGER.info(\"Verifying post is created successfully\");\n        assertThat(jsonResponse.getBody().getObject().get(\"id\")).as(\"API status code for POST method incorrect!\")\n                .isEqualTo(101);\n        return this;\n    }\n\n    public JSONObject updatePost() {\n        LOGGER.info(\"Updating a post\");\n        Object jsonBody = testData.get(\"patchBody\");\n        HttpResponse<JsonNode> jsonResponse = UnirestService.patchHttpRequest(base_URL+\"/1\", jsonBody);\n        assertThat(jsonResponse.getStatus()).as(\"Received API status code for PATCH method incorrect!\")\n                .isEqualTo(200);\n        return jsonResponse.getBody().getObject();\n    }\n\n    public JsonPlaceHolderBL verifyPostUpdatedSuccessfully(JSONObject jsonResponse) {\n        LOGGER.info(\"Verifying post is updated successfully\");\n        String updatedTitle = testData.get(\"updatedTitle\").toString();\n        assertThat(jsonResponse.get(\"title\")).as(\"Updated Title not matched!\")\n                .isEqualTo(updatedTitle);\n        return this;\n    }\n\n    public int deletePost() {\n        LOGGER.info(\"Verifying post is deleted successfully\");\n        HttpResponse<JsonNode> jsonResponse = UnirestService.deleteHttpRequest(base_URL+\"/1\");\n        assertThat(jsonResponse.getStatus()).as(\"Received API status code for Delete method incorrect!\")\n                .isEqualTo(200);\n        return jsonResponse.getStatus();\n    }\n\n    public JsonPlaceHolderBL verifyIfPostDeleted(int status){\n        assertThat(status).as(\"Received API status code for Delete method incorrect!\")\n                .isEqualTo(200);\n        return this;\n    }\n}"
+    },
+    {
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "kind": "class",
+      "name": "JsonPlaceHolderSteps",
+      "qualname": "JsonPlaceHolderSteps",
+      "why": "step class left without step definitions (all of them held); used nowhere else",
+      "referenced_from": [
+        "held bindings in src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java"
+      ],
+      "lines": [
+        14,
+        50
+      ],
+      "source": "public class JsonPlaceHolderSteps {\n    private static final Logger LOGGER = LogManager.getLogger(WeatherAPISteps.class.getName());\n    private final TestExecutionContext context;\n    private JSONObject jsonObject;\n    private int statusCode;\n\n    public JsonPlaceHolderSteps() {\n        context = SessionContext.getTestExecutionContext(Thread.currentThread().getId());\n        LOGGER.info(\"context: \" + context.getTestName());\n    }\n\n    @Given(\"I create a new post\")\n    public void iCreateAPost() {\n        new JsonPlaceHolderBL().createPost();\n    }\n    @And(\"I modify title of the created post\")\n    public void iUpdateTitleOfThePost() {\n        jsonObject = new JsonPlaceHolderBL().updatePost();\n    }\n\n    @Then(\"the title of the post should be updated\")\n    public void verifyTitleUpdated() {\n        new JsonPlaceHolderBL().verifyPostUpdatedSuccessfully(jsonObject);\n\n    }\n\n    @When(\"I delete the modified post\")\n    public void iDeleteThePost() {\n        statusCode= new JsonPlaceHolderBL().deletePost();\n    }\n\n\n    @Then(\"the post should be deleted successfully\")\n    public void thePostShouldBeDeletedSuccessfully() {\n        new JsonPlaceHolderBL().verifyIfPostDeleted(statusCode);\n    }\n}"
+    }
+  ],
+  "kept_notes": [],
+  "edited_files": [],
+  "deleted_files": [
+    "src/test/java/com/znsio/teswiz/businessLayer/restUser/JsonPlaceHolderBL.java",
+    "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java"
+  ],
+  "unused_imports_removed": {
+    "src/test/java/com/znsio/teswiz/businessLayer/restUser/JsonPlaceHolderBL.java": [
+      "WeatherAPIBL",
+      "Runner",
+      "UnirestService",
+      "HttpResponse",
+      "JsonNode",
+      "JSONObject",
+      "LogManager",
+      "Logger",
+      "Map",
+      "assertThat"
+    ],
+    "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java": [
+      "JsonPlaceHolderBL",
+      "SessionContext",
+      "TestExecutionContext",
+      "And",
+      "Given",
+      "Then",
+      "When",
+      "JSONObject",
+      "LogManager",
+      "Logger"
+    ]
+  },
+  "feature_file_edited": "src/test/resources/com/znsio/teswiz/features/workflow/jsonPlaceHolderCRUD.feature",
+  "original_steps_still_bound_in_view": [],
+  "view_compile_notes": []
+}

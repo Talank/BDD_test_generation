@@ -1,0 +1,11 @@
+id,generator,condition,judge,judge_differences,test_match_prod,mutants_killed,coverage_jaccard_prod,matches
+S1,g1,smelly,different,step 2: goes straight to the register URL instead of hovering My Account and clicking Register; step 3: random suffix is 8 alphanumeric chars instead of 5 digits; step 3: no assertion that the Privacy Policy link is visible (developer asserts it in agreePrivacyPolicy); step 4/6: '#content h1' contains message instead of 'h1.page-title' equals; step 5: clicks a page logout link (or falls back to the URL) instead of the My Account > Logout menu,-,,,no
+S1,g1,fixed_fix_only,different,step 2: goes straight to the register URL instead of hovering My Account and clicking Register; step 3: no assertion that the Privacy Policy link is visible (developer asserts it in agreePrivacyPolicy); step 5: opens the logout URL instead of hovering My Account and clicking Logout,-,,,no
+S2,g1,smelly,different,step 3: extra assertion that the id is non-empty,yes,26/26,1.0,no
+S2,g1,fixed_fix_only,same,,yes,26/26,1.0,yes
+S3,g1,smelly,different,step 3: checks body.error instead of the HTTP statusMessage,no,45/45 +1,1.0,no
+S3,g1,fixed_fix_only,same,,yes,45/45,1.0,yes
+S4,g1,smelly,different,step 3: no 204 status assertion on DELETE,no,26/30,1.0,no
+S4,g1,fixed_fix_only,same,,yes,30/30,1.0,yes
+S5,g1,smelly,different,step 5/6: asserts the hook ran at least once with PASSED status instead of exactly once,yes,38/38,1.0,no
+S5,g1,fixed_fix_only,same,,no,38/38 +3,1.0,no

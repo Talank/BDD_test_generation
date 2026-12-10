@@ -1,0 +1,67 @@
+subject,condition,generation,verdict,differences
+S1,fixed,gen1.ts,different,step 3: email not randomised (developer appends a random 5-digit number via StringUtil before entering it)
+S1,fixed,gen2.ts,different,step 3: email not randomised (developer appends a random 5-digit number via StringUtil before entering it)
+S1,fixed,gen3.ts,different,step 3: email not randomised (developer appends a random 5-digit number via StringUtil before entering it)
+S1,smelly,gen1.ts,different,step 3: email not randomised (developer appends a random 5-digit number via StringUtil before entering it); step 3: does not agree to the privacy policy or click Continue (registration never submitted)
+S1,smelly,gen2.ts,different,step 3: email not randomised (developer appends a random 5-digit number via StringUtil before entering it)
+S1,smelly,gen3.ts,different,step 3: email not randomised (developer appends a random 5-digit number via StringUtil before entering it)
+S10,fixed,gen1.java,same,
+S10,fixed,gen2.java,same,
+S10,fixed,gen3.java,same,
+S10,smelly,gen1.java,same,
+S10,smelly,gen2.java,same,
+S10,smelly,gen3.java,same,
+S11,fixed,gen1.java,same,
+S11,fixed,gen2.java,same,
+S11,fixed,gen3.java,same,
+S11,smelly,gen1.java,same,
+S11,smelly,gen2.java,same,
+S11,smelly,gen3.java,same,
+S2,fixed,gen1.ts,different,step 3: extra assertion that id is non-empty
+S2,fixed,gen2.ts,different,step 3: extra assertion that id is non-empty; step 4: looks up the created user by email instead of by returned id
+S2,fixed,gen3.ts,different,step 3: extra assertion that id is non-empty; step 1: extra assertion that a table row exists
+S2,smelly,gen1.ts,different,step 3: extra assertion that id is non-empty
+S2,smelly,gen2.ts,different,step 3: extra assertion that id is non-empty; step 4: looks up the created user by email instead of by returned id; extra assertion that user data exists
+S2,smelly,gen3.ts,different,step 3: extra assertion that id is non-empty
+S3,fixed,gen1.ts,different,step 3: asserts response body field 'error' instead of HTTP statusMessage (same value for this app's validation errors; different field checked); extra assert that a response exists
+S3,fixed,gen2.ts,different,step 3: asserts response body field 'error' instead of HTTP statusMessage (same value for this app's validation errors; different field checked); extra assert that a response exists
+S3,fixed,gen3.ts,different,step 3: asserts response body field 'error' instead of HTTP statusMessage (same value for this app's validation errors; different field checked); extra assert that a response exists
+S3,smelly,gen1.ts,different,step 3: asserts response body field 'error' instead of HTTP statusMessage (same value for this app's validation errors; different field checked); extra assert that a response exists
+S3,smelly,gen2.ts,different,step 3: asserts response body field 'error' instead of HTTP statusMessage (same value for this app's validation errors; different field checked); extra assert that a response exists
+S3,smelly,gen3.ts,different,step 3: asserts response body field 'error' instead of HTTP statusMessage (same value for this app's validation errors; different field checked); extra assert that a response exists
+S4,fixed,gen1.ts,different,step 3: asserts any 2xx status instead of exactly 204; step 1: extra assertion that a table row exists; step 3: extra assertion that create id is present; step 4: extra assertion that GET list returns 200
+S4,fixed,gen2.ts,different,step 3: asserts any 2xx status instead of exactly 204; step 3: extra assertion that create id is present
+S4,fixed,gen3.ts,different,step 3: asserts any 2xx status instead of exactly 204; step 3: extra assertion that create id is present
+S4,smelly,gen1.ts,different,step 3: no 204 status assertion on DELETE
+S4,smelly,gen2.ts,different,step 3: no 204 status assertion on DELETE
+S4,smelly,gen3.ts,different,step 3: no 204 status assertion on DELETE
+S5,fixed,gen1.ts,same,
+S5,fixed,gen2.ts,same,
+S5,fixed,gen3.ts,same,
+S5,smelly,gen1.ts,different,step 5/6: asserts hook executed at least once instead of exactly once
+S5,smelly,gen2.ts,different,step 5/6: asserts hook executed at least once instead of exactly once
+S5,smelly,gen3.ts,different,step 5/6: asserts hook executed at least once instead of exactly once
+S6,fixed,gen1.js,different,"step 1: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 2: supports a single target id only (developer accepts any of several quoted ids); no ensureSpecialRows before each setFields; no page-error check (error.was_found -> throwPageError); no timeout handling or row-usage report; step 3: no carriage-return normalisation; coerces value with String(); extra existence assertions on variables"
+S6,fixed,gen2.js,different,"step 1: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 2: supports a single target id only (developer accepts any of several quoted ids); no ensureSpecialRows before each setFields; no page-error check (error.was_found -> throwPageError); no timeout handling or row-usage report; step 2: target id not sanitised; step 3: no carriage-return normalisation"
+S6,fixed,gen3.js,different,"step 1: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 2: supports a single target id only (developer accepts any of several quoted ids); no ensureSpecialRows before each setFields; no page-error check (error.was_found -> throwPageError); no timeout handling or row-usage report; step 2: target id not sanitised; extra assertion on final page id; step 3: no carriage-return normalisation; coerces value with String(); extra existence assertions"
+S6,smelly,gen1.js,different,"step 1: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 2: supports a single target id only (developer accepts any of several quoted ids); no ensureSpecialRows before each setFields; no page-error check (error.was_found -> throwPageError); no timeout handling or row-usage report; step 2: extra failure if page does not change between iterations; step 3: no carriage-return normalisation"
+S6,smelly,gen2.js,different,"step 1: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 2: single target id only; ensureSpecialRows called once before the loop instead of each iteration; no page-error check; 200-page cap; extra assertion on final page id; step 3: removes all CRLF instead of first CR; coerces value with String(); extra existence assertions"
+S6,smelly,gen3.js,different,"step 1: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 2: supports a single target id only (developer accepts any of several quoted ids); no ensureSpecialRows before each setFields; no page-error check (error.was_found -> throwPageError); no timeout handling or row-usage report; step 2: uses examinePageID with a 500-page cap; step 3: no carriage-return normalisation; extra property-existence assertion"
+S7,fixed,gen1.js,different,"step 1/5: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 3/7: screenshot name argument not passed; step 4/8: uses scope.continue instead of setFields with empty data and ensure_navigation; step 9: calls examinePageID but asserts nothing (developer asserts id exists and matches)"
+S7,fixed,gen2.js,different,"step 1/5: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 3/7: screenshot name argument not passed; step 4/8: uses scope.continue instead of setFields with empty data and ensure_navigation; step 9: no afterStep call"
+S7,fixed,gen3.js,different,"step 1/5: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 3/7: screenshot name argument not passed; step 4/8: uses scope.continue instead of setFields with empty data and ensure_navigation; step 9: no afterStep call"
+S7,smelly,gen1.js,different,"step 1/5: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 3/7: screenshot name argument not passed; step 4/8: uses scope.continue instead of setFields with empty data and ensure_navigation; step 9: no afterStep call"
+S7,smelly,gen2.js,different,"step 1/5: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 3/7: screenshot name argument not passed; step 4/8: uses scope.continue instead of setFields with empty data and ensure_navigation; step 9: calls examinePageID but asserts nothing (developer asserts id exists and matches)"
+S7,smelly,gen3.js,different,"step 1/5: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 3/7: screenshot name argument not passed; step 4/8: uses scope.continue instead of setFields with empty data and ensure_navigation; step 9: no afterStep call"
+S8,fixed,gen1.js,different,"step 1: stores expected status as an array (After hook compares to a string); step 6: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 7/16: calls examinePageID but asserts nothing (developer asserts a question id exists and matches, then afterStep); step 9/11/13/15: uses scope.continue instead of setFields with empty data and ensure_navigation"
+S8,fixed,gen2.js,different,"step 1: expected status not upper-cased; step 6: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 7/16: calls examinePageID but asserts nothing (developer asserts a question id exists and matches, then afterStep); step 9/11/13/15: uses scope.continue instead of setFields with empty data and ensure_navigation"
+S8,fixed,gen3.js,different,"step 1: expected status not upper-cased; step 6: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 7/16: calls examinePageID but asserts nothing (developer asserts a question id exists and matches, then afterStep); step 9/11/13/15: uses scope.continue instead of setFields with empty data and ensure_navigation"
+S8,smelly,gen1.js,different,"step 1: expected status not upper-cased; step 6: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 7/16: calls examinePageID but asserts nothing (developer asserts a question id exists and matches, then afterStep); step 9/11/13/15: uses scope.continue instead of setFields with empty data and ensure_navigation"
+S8,smelly,gen2.js,different,"step 1: stores expected status as an array and without upper-casing (After hook compares to an upper-case string); step 6: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 7/16: calls examinePageID but asserts nothing (developer asserts a question id exists and matches, then afterStep); step 9/11/13/15: uses scope.continue instead of setFields with empty data and ensure_navigation; step 18/19: resolves baseline path by glob and pre-joins scenario path to the new PDF (changes compare_pdfs arguments); asserts compare_pdfs returns true although it returns nothing"
+S8,smelly,gen3.js,different,"step 1: expected status not upper-cased; step 6: only calls scope.load; missing page default timeout, download behaviour setup, download listener and afterStep wait; step 7/16: checks page id directly, no afterStep call; step 9/11/13/15: uses scope.continue instead of setFields with empty data and ensure_navigation; step 18/19: resolves both PDF paths by glob to absolute paths (changes compare_pdfs arguments)"
+S9,fixed,gen1.java,same,
+S9,fixed,gen2.java,same,
+S9,fixed,gen3.java,same,
+S9,smelly,gen1.java,same,
+S9,smelly,gen2.java,same,
+S9,smelly,gen3.java,same,

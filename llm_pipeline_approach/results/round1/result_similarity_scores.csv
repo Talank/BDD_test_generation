@@ -1,0 +1,12 @@
+project name,scenario name,identified smells,similarity score with smelly scenario,similarity score with fixed scenario,scenario changed,smelly: tests passing,fixed: tests passing,smelly: developer's mutant kills also killed,fixed: developer's mutant kills also killed,smelly: coverage Jaccard,fixed: coverage Jaccard,smelly: lexical cosine,fixed: lexical cosine,smelly: embedding cosine,fixed: embedding cosine
+playwright-cucumber-sample,register a new user,Hidden Action; Misplaced Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.9666,0.9713,0.9754,0.9717
+teswiz,Validate price change percentage for BTC,Misplaced Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.9085,0.9277,0.9395,0.9482
+teswiz,Verify we are able to update and delete a new post,Hidden Test Data,1.0,1.0,True,5/5 5/5 5/5,5/5 5/5 5/5,10/10 10/10 10/10,10/10 10/10 10/10,1.0,1.0,0.9604,0.9741,0.9543,0.9692
+fastify-boilerplate,I can create a user,,0.67,1.0,False,4/4 4/4 4/4,4/4 4/4 4/4,26/26 26/26 +1 26/26,26/26 26/26 26/26,1.0,1.0,0.8686,0.8821,0.914,0.934
+fastify-boilerplate,I try to create a user with invalid data,,0.0,0.0,False,15/15 15/15 15/15,15/15 15/15 15/15,45/45 +1 45/45 +1 45/45 +1,45/45 +1 45/45 +1 45/45 +1,1.0,1.0,0.9014,0.9071,0.9148,0.9214
+fastify-boilerplate,I can delete a user,Hidden Assertion; Misplaced Action,0.0,1.0,True,4/4 4/4 4/4,4/4 4/4 4/4,26/30 26/30 26/30 +1,30/30 30/30 30/30,1.0,1.0,0.8889,0.8875,0.8853,0.8755
+cucumber-js-tsflow,Binding named hooks,Unstated Assertion,1.0,1.0,True,6/6 6/6 6/6,6/6 6/6 6/6,38/38 38/38 38/38,38/38 38/38 38/38,1.0,1.0,0.9341,0.9467,0.9505,0.958
+ALKiln,I can match JSON page var to str,Misplaced Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.6782,0.6771,0.7689,0.7846
+ALKiln,I take a screenshot of the signature,Misplaced Action; Unverified Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.769,0.7699,0.7874,0.7757
+ALKiln,I compare different PDFs,Hidden Action; Misplaced Action; Misplaced Verification; Unverified Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.7994,0.7891,0.8924,0.8932
+teswiz,Validate price change in last 24 hrs,Misplaced Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.9376,0.9236,0.9563,0.9446

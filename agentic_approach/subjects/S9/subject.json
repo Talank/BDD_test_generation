@@ -1,0 +1,27 @@
+{
+  "id": "S9",
+  "repo_url": "https://github.com/znsio/teswiz.git",
+  "sha": "5e92b3a8b8b30d48fb2d1f45640c31a9a596b996",
+  "feature_file": "src/test/resources/com/znsio/teswiz/features/cyptoAPI.feature",
+  "scenario": "Validate price change in last 24 hrs",
+  "app_dir": "",
+  "manual_smells": "Misplaced Action",
+  "project": "teswiz",
+  "repo": "repos/teswiz",
+  "ext": ".java",
+  "target": "src/test/java/com/znsio/teswiz/steps/GeneratedSteps.java",
+  "feature_dir": "src/test/resources/com/znsio/teswiz/features",
+  "runnable": false,
+  "steps": [
+    {
+      "step": "Given I send GET request for crypto \"LTCUSDT\"",
+      "file": "src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java",
+      "pattern": "I send GET request for crypto {string}"
+    },
+    {
+      "step": "Then price change should be less than 75",
+      "file": "src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java",
+      "pattern": "price change should be less than {int}"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "answer": "```gherkin\nFeature: Support for Cucumber hooks\n\n    @newApis\n    Scenario: Binding named hooks\n        Given a file named \"features/a.feature\" with:\n            \"\"\"feature\n            Feature: Feature\n                Scenario: example\n                    Given a step\n            \"\"\"\n        And a file named \"step_definitions/steps.ts\" with:\n            \"\"\"ts\n            import {binding, given, before, after} from 'cucumber-tsflow';\n\n            @binding()\n            class Steps {\n                private state = 'hook has not executed';\n\n                @before({name: 'setup environment'})\n                public before() {\n                    this.state = 'before hook executed';\n                }\n\n                @given(\"a step\")\n                public given() {\n                    console.log(this.state);\n                    this.state = 'step has executed';\n                }\n\n                @after({name: 'tear down environment'})\n                public after() {\n                    console.log(this.state);\n                }\n            }\n\n            export = Steps;\n            \"\"\"\n        When I run cucumber-js\n        Then it passes\n        And the hook \"setup environment\" was executed exactly once on scenario \"example\"\n        And the hook \"tear down environment\" was executed exactly once on scenario \"example\"\n```\n\n```diff\n- @then(\"the hook {string} was executed on scenario {string}\")\n+ @then(\"the hook {string} was executed exactly once on scenario {string}\")\n```",
+  "error": null,
+  "cost_usd": 0.025824,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1882,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 538,
+    "output_tokens_details": {
+      "thinking_tokens": 108
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1882,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 538,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1882,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1882
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt": "Below is a Gherkin scenario and the step definitions that automate it.\n\n## Scenarios\nFeature: Support for Cucumber hooks\n\n    @newApis\n    Scenario: Binding named hooks\n        Given a file named \"features/a.feature\" with:\n            \"\"\"feature\n            Feature: Feature\n                Scenario: example\n                    Given a step\n            \"\"\"\n        And a file named \"step_definitions/steps.ts\" with:\n            \"\"\"ts\n            import {binding, given, before, after} from 'cucumber-tsflow';\n\n            @binding()\n            class Steps {\n                private state = 'hook has not executed';\n\n                @before({name: 'setup environment'})\n                public before() {\n                    this.state = 'before hook executed';\n                }\n\n                @given(\"a step\")\n                public given() {\n                    console.log(this.state);\n                    this.state = 'step has executed';\n                }\n\n                @after({name: 'tear down environment'})\n                public after() {\n                    console.log(this.state);\n                }\n            }\n\n            export = Steps;\n            \"\"\"\n        When I run cucumber-js\n        Then it passes\n        And the hook \"setup environment\" was executed on scenario \"example\"\n        And the hook \"tear down environment\" was executed on scenario \"example\"\n\n## Step definitions\n// cucumber-tsflow-specs/src/step_definitions/file_steps.ts\n@given(\"a file named {string} with:\")\n  public newFile(filePath: string, fileContent: string) {\n    this.runner.dir.writeFile(filePath, fileContent);\n  }\n\n// cucumber-tsflow-specs/src/step_definitions/cucumber_steps.ts\n@when(\"I run cucumber-js\")\n  public async runCucumber() {\n    await this.runner.run();\n  }\n\n// cucumber-tsflow-specs/src/step_definitions/cucumber_steps.ts\n@then(\"it passes\")\n  public checkPassed() {\n    const { lastRun } = this.runner;\n\n    if (lastRun?.error != null) {\n      throw new Error(\n        `Last run errored unexpectedly. Output:\\n\\n${lastRun.output}\\n\\n` +\n          `Error Output:\\n\\n${lastRun.errorOutput}`,\n      );\n    }\n  }\n\n// cucumber-tsflow-specs/src/step_definitions/scenario_steps.ts\n@then(\"the hook {string} was executed on scenario {string}\")\n  public checkNamedHookExecution(hookName: string, scenarioName: string) {\n    const hook = this.runner.extractor.getHookByName(hookName);\n    const executions = this.runner.extractor.getHookExecutions(\n      scenarioName,\n      hook.id,\n    );\n\n    assert(\n      executions.length === 1,\n      `Hook ${hookName} executed ${executions.length} times on scenario \"${scenarioName}\"`,\n    );\n  }\n\n## Problem\nThe scenario does not accurately describe what the step definitions do. Some actions or checks performed by the step definitions are missing from the scenario, or are described imprecisely.\n\n## Task\nRewrite the scenario so that it accurately describes what the step definitions do while making minimal neccessary changes.\nChange a step only if a reader of the scenario would be misled about the behavior being tested.\nWhile rewriting the scenario, do not create new steps which would make us change the step definitions as well.\nOur goal is to change the steps in scenario but not the step definition.\nIt is fine to change the scenario step regex in the step definition but we should not split or merge the step definitions.\nOutput only the fixed scenario, and the fixed lines (step regex) in the step definition.\n\n## Output format\nReturn the fixed scenario (Feature line, Background and the scenario) in one ```gherkin block.\nThen return the changed step-definition lines in one ```diff block: for each changed line, the original line\ncopied exactly and prefixed with \"- \", followed by the new line prefixed with \"+ \". Leave the diff block empty if no step-definition line changes.\n",
+  "model": "claude-opus-5-5",
+  "backend": "cli",
+  "seconds": 6.1
+}

@@ -1,0 +1,41 @@
+{
+  "subject": "S3",
+  "project": "fastify-boilerplate",
+  "scenario": "I try to create a user with invalid data",
+  "scenario_changed": false,
+  "smelly": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.9014,
+    "embedding_cosine": 0.9148,
+    "passed": [
+      "15/15",
+      "15/15",
+      "15/15"
+    ],
+    "mutants_killed": [
+      "45/45 +1",
+      "45/45 +1",
+      "45/45 +1"
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.9071,
+    "embedding_cosine": 0.9214,
+    "passed": [
+      "15/15",
+      "15/15",
+      "15/15"
+    ],
+    "mutants_killed": [
+      "45/45 +1",
+      "45/45 +1",
+      "45/45 +1"
+    ]
+  },
+  "identified_smells": []
+}

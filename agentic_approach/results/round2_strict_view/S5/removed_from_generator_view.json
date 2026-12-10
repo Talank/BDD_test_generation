@@ -1,0 +1,97 @@
+{
+  "id": "S5",
+  "project": "cucumber-js-tsflow",
+  "repo": "repos/cucumber-js-tsflow",
+  "test_dirs": [
+    "cucumber-tsflow-specs/src"
+  ],
+  "rule": "removed = test-code declarations referenced by held bindings or removed code and nowhere in the remaining code (name-based, transitive, fixpoint; imports/export-name lines are not uses; strings count as uses)",
+  "held_bindings": [
+    {
+      "file": "cucumber-tsflow-specs/src/step_definitions/file_steps.ts",
+      "pattern": "a file named {string} with:",
+      "lines": [
+        8,
+        11
+      ],
+      "source": "@given(\"a file named {string} with:\")\n  public newFile(filePath: string, fileContent: string) {\n    this.runner.dir.writeFile(filePath, fileContent);\n  }"
+    },
+    {
+      "file": "cucumber-tsflow-specs/src/step_definitions/cucumber_steps.ts",
+      "pattern": "I run cucumber-js",
+      "lines": [
+        83,
+        86
+      ],
+      "source": "@when(\"I run cucumber-js\")\n  public async runCucumber() {\n    await this.runner.run();\n  }"
+    },
+    {
+      "file": "cucumber-tsflow-specs/src/step_definitions/cucumber_steps.ts",
+      "pattern": "it passes",
+      "lines": [
+        88,
+        98
+      ],
+      "source": "@then(\"it passes\")\n  public checkPassed() {\n    const { lastRun } = this.runner;\n\n    if (lastRun?.error != null) {\n      throw new Error(\n        `Last run errored unexpectedly. Output:\\n\\n${lastRun.output}\\n\\n` +\n          `Error Output:\\n\\n${lastRun.errorOutput}`,\n      );\n    }\n  }"
+    },
+    {
+      "file": "cucumber-tsflow-specs/src/step_definitions/scenario_steps.ts",
+      "pattern": "the hook {string} was executed on scenario {string}",
+      "lines": [
+        114,
+        126
+      ],
+      "source": "@then(\"the hook {string} was executed on scenario {string}\")\n  public checkNamedHookExecution(hookName: string, scenarioName: string) {\n    const hook = this.runner.extractor.getHookByName(hookName);\n    const executions = this.runner.extractor.getHookExecutions(\n      scenarioName,\n      hook.id,\n    );\n\n    assert(\n      executions.length === 1,\n      `Hook ${hookName} executed ${executions.length} times on scenario \"${scenarioName}\"`,\n    );\n  }"
+    }
+  ],
+  "removed": [
+    {
+      "file": "cucumber-tsflow-specs/src/support/helpers.ts",
+      "kind": "method",
+      "name": "getHookByName",
+      "qualname": "Extractor.getHookByName",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'the hook {string} was executed on scenario {string}' (cucumber-tsflow-specs/src/step_definitions/scenario_steps.ts:114)"
+      ],
+      "lines": [
+        96,
+        106
+      ],
+      "source": "public getHookByName(hookName: string): messages.Hook {\n    const hookEnvelope = this.envelopes.find(\n      ({ hook }) => hook?.name === hookName,\n    );\n\n    if (hookEnvelope == null) {\n      throw new Error(`Unknown hook ${hookName}`);\n    }\n\n    return hookEnvelope.hook!;\n  }"
+    },
+    {
+      "file": "cucumber-tsflow-specs/src/support/helpers.ts",
+      "kind": "method",
+      "name": "getHookExecutions",
+      "qualname": "Extractor.getHookExecutions",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'the hook {string} was executed on scenario {string}' (cucumber-tsflow-specs/src/step_definitions/scenario_steps.ts:114)"
+      ],
+      "lines": [
+        108,
+        116
+      ],
+      "source": "public getHookExecutions(\n    pickleName: string,\n    hookId: string,\n  ): messages.TestStep[] {\n    const pickle = this.getPickle(pickleName);\n    const testCase = this.getTestCase(pickle.id);\n\n    return testCase.testSteps.filter((step) => step.hookId === hookId);\n  }"
+    }
+  ],
+  "kept_notes": [],
+  "edited_files": [
+    "cucumber-tsflow-specs/src/step_definitions/cucumber_steps.ts",
+    "cucumber-tsflow-specs/src/step_definitions/file_steps.ts",
+    "cucumber-tsflow-specs/src/step_definitions/scenario_steps.ts",
+    "cucumber-tsflow-specs/src/support/helpers.ts"
+  ],
+  "deleted_files": [],
+  "unused_imports_removed": {
+    "cucumber-tsflow-specs/src/step_definitions/scenario_steps.ts": [
+      "assert"
+    ]
+  },
+  "feature_file_edited": "cucumber-tsflow-specs/features/hooks.feature",
+  "original_steps_still_bound_in_view": [],
+  "view_compile_notes": [
+    "held step method newFile() (cucumber-tsflow-specs/src/step_definitions/file_steps.ts) is deleted but still called at cucumber-tsflow-specs/src/step_definitions/file_steps.ts:15; the view does not compile there (affects only G2, which sees the files; G1 shows declarations only)"
+  ]
+}

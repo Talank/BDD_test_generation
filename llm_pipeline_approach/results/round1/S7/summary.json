@@ -1,0 +1,44 @@
+{
+  "subject": "S7",
+  "project": "ALKiln",
+  "scenario": "I take a screenshot of the signature",
+  "scenario_changed": true,
+  "smelly": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.769,
+    "embedding_cosine": 0.7874,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.7699,
+    "embedding_cosine": 0.7757,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "identified_smells": [
+    "Misplaced Action",
+    "Unverified Action"
+  ]
+}

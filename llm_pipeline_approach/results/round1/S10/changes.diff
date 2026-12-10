@@ -1,0 +1,2 @@
+- @Then("price change percentage should be less than {int}")
++ @Then("absolute price change percentage should be less than {int}")

@@ -1,0 +1,43 @@
+{
+  "subject": "S10",
+  "project": "teswiz",
+  "scenario": "Validate price change percentage for BTC",
+  "scenario_changed": true,
+  "smelly": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.9085,
+    "embedding_cosine": 0.9395,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.9277,
+    "embedding_cosine": 0.9482,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "identified_smells": [
+    "Misplaced Action"
+  ]
+}

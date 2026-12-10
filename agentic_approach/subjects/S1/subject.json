@@ -1,0 +1,47 @@
+{
+  "id": "S1",
+  "repo_url": "https://github.com/Talank/playwright-cucumber-sample.git",
+  "sha": "1bee12ab6962fde34e1e63c3592e76bd02df29f9",
+  "feature_file": "features/web/register_user.feature",
+  "scenario": "register a new user",
+  "app_dir": "",
+  "manual_smells": "Hidden Action",
+  "project": "playwright-cucumber-sample",
+  "repo": "repos/playwright-cucumber-sample",
+  "ext": ".ts",
+  "target": "src/web/steps/generated.steps.ts",
+  "feature_dir": "features/web",
+  "runnable": false,
+  "steps": [
+    {
+      "step": "Given user is on home page",
+      "file": "src/web/steps/SearchProductSteps.ts",
+      "pattern": "user is on home page"
+    },
+    {
+      "step": "Given user navigate to registration page",
+      "file": "src/web/steps/RegisterUserSteps.ts",
+      "pattern": "user navigate to registration page"
+    },
+    {
+      "step": "When the user enters the registration details \"John\", \"Doe\", \"john_{0}@email.com\", \"9876543210\", \"test321\", \"test321\", \"yes\"",
+      "file": "src/web/steps/RegisterUserSteps.ts",
+      "pattern": "the user enters the registration details {string}, {string}, {string}, {string}, {string}, {string}, {string}"
+    },
+    {
+      "step": "Then user should see a message \"Your Account Has Been Created!\"",
+      "file": "src/web/steps/RegisterUserSteps.ts",
+      "pattern": "user should see a message {string}"
+    },
+    {
+      "step": "Then user logs out of application",
+      "file": "src/web/steps/RegisterUserSteps.ts",
+      "pattern": "user logs out of application"
+    },
+    {
+      "step": "Then user should see a message \"Account Logout\"",
+      "file": "src/web/steps/RegisterUserSteps.ts",
+      "pattern": "user should see a message {string}"
+    }
+  ]
+}

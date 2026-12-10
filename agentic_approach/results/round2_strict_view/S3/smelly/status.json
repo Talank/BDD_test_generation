@@ -1,0 +1,6 @@
+{
+  "status": "reused",
+  "feature_path": "subjects/S3/original.feature",
+  "test_root_pinned": "tests",
+  "reused_from": "approach1_pipeline/outputs/S3/smelly"
+}

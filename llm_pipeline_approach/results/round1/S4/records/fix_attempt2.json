@@ -1,0 +1,43 @@
+{
+  "answer": "```gherkin\nFeature: Delete a user\n\n  Background: Existing user\n    Given user profile data\n      | email              | country | street      | postalCode |\n      | john.doe@gmail.com | England | Road Avenue | 29145      |\n    When I send a request to create a user\n\n  @user\n  Scenario: I can delete a user\n    When I send a request to delete my user and receive a 204 No Content response\n    Then I cannot see my user in a list of all users\n```\n\n```diff\n- Then('I send a request to delete my user', async function (this: ICustomWorld) {\n+ Then('I send a request to delete my user and receive a 204 No Content response', async function (this: ICustomWorld) {\n```",
+  "error": null,
+  "cost_usd": 0.0157092,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 365,
+    "cache_read_input_tokens": 1206,
+    "output_tokens": 627,
+    "output_tokens_details": {
+      "thinking_tokens": 403
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 365,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 627,
+        "cache_read_input_tokens": 1206,
+        "cache_creation_input_tokens": 365,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 365
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt": "Below is a Gherkin scenario and the step definitions that automate it.\n\n## Scenarios\nFeature: Delete a user\n\n  Background: Existing user\n    Given user profile data\n      | email              | country | street      | postalCode |\n      | john.doe@gmail.com | England | Road Avenue | 29145      |\n    When I send a request to create a user\n\n  @user\n  Scenario: I can delete a user\n    Given I send a request to delete my user\n    Then I cannot see my user in a list of all users\n\n## Step definitions\n// tests/user/user.steps.ts\nGiven(/^user profile data$/, function (this: ICustomWorld, table) {\n  this.context.createUserDto = table.hashes()[0];\n});\n\n// tests/user/user.steps.ts\nWhen('I send a request to create a user', async function (this: ICustomWorld) {\n  this.context.latestResponse = await this.server.inject({\n    method: 'POST',\n    url: '/api/v1/users',\n    body: this.context.createUserDto,\n  });\n});\n\n// tests/user/user.steps.ts\nThen('I send a request to delete my user', async function (this: ICustomWorld) {\n  const response = await this.server.inject({\n    method: 'DELETE',\n    url: `/api/v1/users/${this.context.latestResponse!.json().id}`,\n  });\n  assert.strictEqual(response.statusCode, 204);\n});\n\n// tests/user/user.steps.ts\nThen('I cannot see my user in a list of all users', async function (this: ICustomWorld) {\n  const response = await this.server.inject({\n    method: 'GET',\n    url: '/api/v1/users',\n  });\n  const users = response.json<Paginated<UserModel>>();\n  assert.strictEqual(\n    users.data.some((item) => item.id === this.context.latestResponse!.json().id),\n    false,\n  );\n});\n\n## Problem\nThe scenario does not accurately describe what the step definitions do. Some actions or checks performed by the step definitions are missing from the scenario, or are described imprecisely.\n\n## Task\nRewrite the scenario so that it accurately describes what the step definitions do while making minimal neccessary changes.\nChange a step only if a reader of the scenario would be misled about the behavior being tested.\nWhile rewriting the scenario, do not create new steps which would make us change the step definitions as well.\nOur goal is to change the steps in scenario but not the step definition.\nIt is fine to change the scenario step regex in the step definition but we should not split or merge the step definitions.\nOutput only the fixed scenario, and the fixed lines (step regex) in the step definition.\n\n## Output format\nReturn the fixed scenario (Feature line, Background and the scenario) in one ```gherkin block.\nThen return the changed step-definition lines in one ```diff block: for each changed line, the original line\ncopied exactly and prefixed with \"- \", followed by the new line prefixed with \"+ \". Leave the diff block empty if no step-definition line changes.\n",
+  "model": "claude-opus-5-5",
+  "backend": "cli",
+  "seconds": 7.3
+}

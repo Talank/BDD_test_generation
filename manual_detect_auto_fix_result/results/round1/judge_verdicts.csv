@@ -1,0 +1,31 @@
+subject,condition,generation,verdict,differences
+S1,fixed,gen1.ts,same,
+S1,fixed,gen2.ts,same,
+S1,fixed,gen3.ts,same,
+S1,smelly,gen1.ts,different,"step 3: email used as given, no random numeric suffix substituted (no StringUtil.formatString/randomNumberString)"
+S1,smelly,gen2.ts,different,"step 3: email used as given, no random numeric suffix substituted (no StringUtil.formatString/randomNumberString)"
+S1,smelly,gen3.ts,different,"step 3: email used as given, no random numeric suffix substituted (no StringUtil.formatString/randomNumberString)"
+S2,fixed,gen1.ts,same,
+S2,fixed,gen2.ts,same,
+S2,fixed,gen3.ts,same,
+S2,smelly,gen1.ts,different,step 3: extra non-empty id assertion; step 4: extra assertion that listed user's email equals the submitted email
+S2,smelly,gen2.ts,different,step 3: extra non-empty id assertion
+S2,smelly,gen3.ts,different,step 3: extra non-empty id assertion; step 4: extra assertion that listed user's email equals the submitted email
+S3,fixed,gen1.ts,same,
+S3,fixed,gen2.ts,same,
+S3,fixed,gen3.ts,same,
+S3,smelly,gen1.ts,different,step 3: asserts JSON body.error instead of HTTP statusMessage
+S3,smelly,gen2.ts,different,step 3: asserts JSON body.error instead of HTTP statusMessage
+S3,smelly,gen3.ts,different,step 3: asserts JSON body.error instead of HTTP statusMessage
+S4,fixed,gen1.ts,different,step 4: extra 200 status assertion on GET; step 4: checks raw response body does not contain the id instead of checking data[].id
+S4,fixed,gen2.ts,same,
+S4,fixed,gen3.ts,same,
+S4,smelly,gen1.ts,different,step 3: no 204 status assertion on DELETE
+S4,smelly,gen2.ts,different,step 3: no 204 status assertion on DELETE
+S4,smelly,gen3.ts,different,step 3: no 204 status assertion on DELETE; step 4: also asserts no listed user has the submitted email (extra check)
+S5,fixed,gen1.ts,same,
+S5,fixed,gen2.ts,same,
+S5,fixed,gen3.ts,same,
+S5,smelly,gen1.ts,different,"step 5,6: asserts hook executed at least once instead of exactly once"
+S5,smelly,gen2.ts,different,"step 5,6: asserts hook executed at least once instead of exactly once"
+S5,smelly,gen3.ts,different,"step 5,6: asserts hook executed at least once instead of exactly once"

@@ -1,0 +1,10 @@
+services:
+  pg:
+    image: postgres:16
+    environment: {POSTGRES_USER: admin, POSTGRES_PASSWORD: test, POSTGRES_DB: test}
+  runner:
+    build: .
+    image: bdd-eval/fastify-boilerplate
+    depends_on: [pg]
+    environment:
+      {LOG_LEVEL: warn, NODE_ENV: test, POSTGRES_URL: "pg:5432", POSTGRES_USER: admin, POSTGRES_PASSWORD: test, POSTGRES_DB: test, POSTGRES_SSL: "false"}

@@ -1,0 +1,43 @@
+{
+  "answer": "```typescript\nimport assert from 'node:assert';\nimport { type DataTable, Given, Then, When } from '@cucumber/cucumber';\nimport type { ICustomWorld } from '../support/custom-world.ts';\n\nGiven('user profile data', async function (this: ICustomWorld, table: DataTable) {\n  const [userProfile] = table.hashes();\n  this.context.createUserDto = userProfile;\n});\n\nWhen('I send a request to create a user', async function (this: ICustomWorld) {\n  this.context.latestResponse = await this.server.inject({\n    method: 'POST',\n    url: '/api/v1/users',\n    payload: this.context.createUserDto,\n  });\n});\n\nThen(\n  'I receive an error {string} with status code {int}',\n  async function (this: ICustomWorld, errorName: string, statusCode: number) {\n    const response = this.context.latestResponse;\n    assert.ok(response, 'No response was received');\n    assert.strictEqual(response.statusCode, statusCode);\n    const body = response.json() as { error?: string };\n    assert.strictEqual(body.error, errorName);\n  },\n);\n```",
+  "error": null,
+  "cost_usd": 0.017322999999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 366,
+    "cache_read_input_tokens": 2635,
+    "output_tokens": 693,
+    "output_tokens_details": {
+      "thinking_tokens": 319
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 366,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 693,
+        "cache_read_input_tokens": 2635,
+        "cache_creation_input_tokens": 366,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 366
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt": "# ROLE\nYou write the cucumber-js step definitions for a Gherkin scenario in an existing project.\nThe scenario says what to test; your code wires each step to the project's existing code.\n\n# RULES\n1. Define every step of the scenario, Background included, and nothing else: one step definition per distinct step text.\n2. Each step definition does what its step text says, no more and no less.\n3. Call only code listed in PROJECT CODE, the Cucumber API, Node.js built-ins and the libraries the\n   project already imports. Never invent a function, field, selector or URL.\n4. Keep each step's text exactly as written. Values that vary become parameters: quoted text \u2192 {string},\n   a number \u2192 {int} or {float}. In a Scenario Outline, match the values that Examples put in, not `<name>`.\n5. Share values between steps the way the project does (through `this`, or through injected binding classes).\n   Use `async function`, not arrow functions, when a step uses `this`.\n6. Return one complete file in a single ```typescript block. It is saved as `tests/user/generated.steps.ts`:\n   write its imports relative to that path, in the style of STEP FILES.\n\n# PROJECT CODE (declarations only)\n```ts\n// ---- tests/support/common-hooks.ts ----\nimport { After, Before, type ITestCaseHookParameter, setDefaultTimeout } from '@cucumber/cucumber';\nimport { getDb } from '#src/shared/db/postgres.ts';\nimport type { ICustomWorld } from './custom-world.ts';\nimport { buildApp } from './server.ts';\nsetDefaultTimeout(process.env.PWDEBUG ? -1 : 60 * 1000);\nBefore({ tags: '@pending' }, () => 'skipped' as unknown as undefined);\nBefore({ tags: '@debug' }, function (this: ICustomWorld) { ... });\nBefore(async function (this: ICustomWorld, { pickle }: ITestCaseHookParameter) { ... });\nAfter(async function (this: ICustomWorld, { result }: ITestCaseHookParameter) { ... });\n\n// ---- tests/support/custom-world.ts ----\nimport { type IWorldOptions, setWorldConstructor, World } from '@cucumber/cucumber';\nimport type * as messages from '@cucumber/messages';\nimport type { FastifyInstance, LightMyRequestResponse } from 'fastify';\nimport type postgres from 'postgres';\nexport interface TestContext {\n  createUserDto?: Record<string, string>;\n  latestResponse?: LightMyRequestResponse;\n  [key: string]: unknown;\n}\nexport interface ICustomWorld extends World {\n  debug: boolean;\n  feature?: messages.Pickle;\n  testName?: string;\n  startTime?: Date;\n  db: ReturnType<typeof postgres>;\n  server: FastifyInstance;\n  context: TestContext;\n}\nexport class CustomWorld extends World implements ICustomWorld {\n  constructor(options: IWorldOptions) { ... }\n  debug = false;\n  server = undefined as unknown as FastifyInstance;\n  db = undefined as unknown as ReturnType<typeof postgres>;\n  context: TestContext = {};\n}\nsetWorldConstructor(CustomWorld);\n\n// ---- tests/support/server.ts ----\nimport Fastify, { LogController } from 'fastify';\nimport server from '../../src/server/index.ts';\nexport const buildApp = async () => { ... };\n\n// ---- tests/user/create-user/create-user.k6.ts ----\nimport { check, sleep } from 'k6';\nimport http, { type RefinedResponse, type ResponseType } from 'k6/http';\nimport { Counter, Rate, Trend } from 'k6/metrics';\nimport type { Options } from 'k6/options';\nconst createUserDuration = new Trend('create_user_duration', true);\nconst createUserFailRate = new Rate('create_user_fail_rate');\nconst createdUsers = new Counter('created_users');\nexport const options: Options = {\n  scenarios: {\n    seed_users: {\n      executor: 'constant-arrival-rate',\n      duration: '2s',\n      rate: 150,\n      timeUnit: '1s',\n      preAllocatedVUs: 150,\n      maxVUs: 300,\n    },\n  },\n  thresholds: {\n    http_req_duration: ['p(95)<500', 'p(99)<1000'],\n    http_req_failed: ['rate<0.05'],\n    create_user_duration: ['p(95)<500'],\n    create_user_fail_rate: ['rate<0.05'],\n  },\n};\nconst ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';\nfunction randomString(length: number): string { ... }\ninterface CreateUserResponse {\n  id: string;\n}\nfunction assertCreated(res: RefinedResponse<ResponseType>): boolean { ... }\nexport default function () { ... }\n\n// ---- HTTP endpoints of the application ----\n// POST /v1/users    (src/modules/user/commands/create-user/create-user.route.ts)\n// DELETE /v1/users/:id    (src/modules/user/commands/delete-user/delete-user.route.ts)\n// GET /v1/users    (src/modules/user/queries/find-users/find-users.route.ts)\n// route prefix /api    (src/server/index.ts)\n```\n\n# STEP FILES (the project's other step definitions, bodies removed)\n```ts\n// ---- tests/user/user.steps.ts ----\nimport assert from 'node:assert';\nimport { Before, Given, Then, When } from '@cucumber/cucumber';\nimport type { UserModel } from '#src/modules/user/database/user.repository.ts';\nimport type { Paginated } from '#src/shared/db/repository.port.ts';\nimport type { ICustomWorld } from '../support/custom-world.ts';\nBefore({ tags: '@user' }, async function (this: ICustomWorld) { ... });\nThen('I receive my user ID', function (this: ICustomWorld) { ... });\nThen('I can see my user in a list of all users', async function (this: ICustomWorld) { ... });\nThen('I send a request to delete my user', async function (this: ICustomWorld) { ... });\nThen('I cannot see my user in a list of all users', async function (this: ICustomWorld) { ... });\n```\n\n# SCENARIO\n```gherkin\nFeature: Create a user\n\n  @user\n  Scenario Outline: I try to create a user with invalid data\n    Given user profile data\n      | email   | country   | street   | postalCode   |\n      | <Email> | <Country> | <Street> | <PostalCode> |\n    When I send a request to create a user\n    Then I receive an error \"Bad Request\" with status code 400\n\n    Examples:\n      | Email          | Country | Street      | PostalCode |\n      | johngmail.com  | England | Road Avenue | 29145      |\n      | john@gmail.com | 123     | Road Avenue | 29145      |\n      | johng@mail.com | England | 123         | 29145      |\n      | johng@mail.com | England | Road Avenue | @          |\n      | #@!$           | $#@1    | %542        | !321       |\n```\n",
+  "model": "claude-opus-5-5",
+  "backend": "cli",
+  "seconds": 8.9
+}

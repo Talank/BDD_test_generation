@@ -1,0 +1,12 @@
+id,repo_url,sha,feature_file,scenario,app_dir,manual_smells
+S1,https://github.com/Talank/playwright-cucumber-sample.git,1bee12ab6962fde34e1e63c3592e76bd02df29f9,features/web/register_user.feature,register a new user,,Hidden Action
+S2,https://github.com/Talank/fastify-boilerplate.git,da45add02ecdee3c71d89b00ee082f103a4c18d2,tests/user/create-user/create-user.feature,I can create a user,src,Ambiguous Test
+S3,https://github.com/Talank/fastify-boilerplate.git,da45add02ecdee3c71d89b00ee082f103a4c18d2,tests/user/create-user/create-user.feature,I try to create a user with invalid data,src,Ambiguous Test
+S4,https://github.com/Talank/fastify-boilerplate.git,da45add02ecdee3c71d89b00ee082f103a4c18d2,tests/user/delete-user/delete-user.feature,I can delete a user,src,Misplaced Verification; Hidden Assertion
+S5,https://github.com/Talank/cucumber-js-tsflow.git,7034387993150b3a8848fcfc41375b7d19180be0,cucumber-tsflow-specs/features/hooks.feature,Binding named hooks,cucumber-tsflow/src,Unstated Assertion
+S6,https://github.com/SuffolkLITLab/ALKiln.git,5b91c19a64cacb9221431b46e3b8abcf2ae822e9,docassemble/ALKilnTests/data/sources/observation_steps.feature,I can match JSON page var to str,,Misplaced Action
+S7,https://github.com/SuffolkLITLab/ALKiln.git,5b91c19a64cacb9221431b46e3b8abcf2ae822e9,docassemble/ALKilnTests/data/sources/observation_steps.feature,I take a screenshot of the signature,,Unverified Action; Misplaced Action
+S8,https://github.com/SuffolkLITLab/ALKiln.git,5b91c19a64cacb9221431b46e3b8abcf2ae822e9,docassemble/ALKilnTests/data/sources/observation_steps.feature,I compare different PDFs,,Unverified Action; Misplaced Action; Misplaced Verification
+S9,https://github.com/znsio/teswiz.git,5e92b3a8b8b30d48fb2d1f45640c31a9a596b996,src/test/resources/com/znsio/teswiz/features/cyptoAPI.feature,Validate price change in last 24 hrs,,Misplaced Action
+S10,https://github.com/znsio/teswiz.git,5e92b3a8b8b30d48fb2d1f45640c31a9a596b996,src/test/resources/com/znsio/teswiz/features/cyptoAPI.feature,Validate price change percentage for BTC,,Misplaced Action
+S11,https://github.com/znsio/teswiz.git,5e92b3a8b8b30d48fb2d1f45640c31a9a596b996,src/test/resources/com/znsio/teswiz/features/workflow/jsonPlaceHolderCRUD.feature,Verify we are able to update and delete a new post,src,Ambiguous Test; Misplaced Action

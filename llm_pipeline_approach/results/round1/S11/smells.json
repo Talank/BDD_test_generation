@@ -1,0 +1,12 @@
+[
+  {
+    "step": "I modify title of the created post",
+    "smell": "Hidden Test Data",
+    "evidence": "The step definition calls `new JsonPlaceHolderBL().updatePost()` with no arguments, so the new title and the post id are fixed values inside the code; nothing from the step text or from `createPost()` is passed in, because its result is discarded."
+  },
+  {
+    "step": "I delete the modified post",
+    "smell": "Hidden Test Data",
+    "evidence": "The step definition calls `new JsonPlaceHolderBL().deletePost()` with no arguments, so the id of the post to delete is fixed in the code and not taken from the post that was created or modified."
+  }
+]

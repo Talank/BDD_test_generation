@@ -1,0 +1,7 @@
+[
+  {
+    "step": "I send GET request for crypto \"BTCUSDT\"",
+    "smell": "Misplaced Action",
+    "evidence": "The scenario has no When step, and the action under test is written as a Given: the step definition calls new CryptoAPIBL().getDataUsingCryptoSymbol(symbol) to send the request whose response the Then step checks."
+  }
+]

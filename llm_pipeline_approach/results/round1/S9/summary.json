@@ -1,0 +1,43 @@
+{
+  "subject": "S9",
+  "project": "teswiz",
+  "scenario": "Validate price change in last 24 hrs",
+  "scenario_changed": true,
+  "smelly": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.9376,
+    "embedding_cosine": 0.9563,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.9236,
+    "embedding_cosine": 0.9446,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "identified_smells": [
+    "Misplaced Action"
+  ]
+}

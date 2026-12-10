@@ -1,0 +1,451 @@
+{
+  "id": "S1",
+  "project": "playwright-cucumber-sample",
+  "repo": "repos/playwright-cucumber-sample",
+  "test_dirs": [
+    "src"
+  ],
+  "rule": "removed = test-code declarations referenced by held bindings or removed code and nowhere in the remaining code (name-based, transitive, fixpoint; imports/export-name lines are not uses; strings count as uses)",
+  "held_bindings": [
+    {
+      "file": "src/web/steps/SearchProductSteps.ts",
+      "pattern": "user is on home page",
+      "lines": [
+        6,
+        8
+      ],
+      "source": "Given('user is on home page', async function () {\n    await new HomePage(this.web).navigateToHomePage();\n});"
+    },
+    {
+      "file": "src/web/steps/RegisterUserSteps.ts",
+      "pattern": "user navigate to registration page",
+      "lines": [
+        6,
+        8
+      ],
+      "source": "Given('user navigate to registration page', async function () {\n    await new CommonPage(this.web).navigateToRegisterUser();\n});"
+    },
+    {
+      "file": "src/web/steps/RegisterUserSteps.ts",
+      "pattern": "the user enters the registration details {string}, {string}, {string}, {string}, {string}, {string}, {string}",
+      "lines": [
+        10,
+        16
+      ],
+      "source": "When('the user enters the registration details {string}, {string}, {string}, {string}, {string}, {string}, {string}',\n    async function (firstName, lastName, email, telephone, password, confirmPassword, subscribe) {\n        email = StringUtil.formatString(email, StringUtil.randomNumberString(5));\n        await new RegisterUserPage(this.web).enterRegistrationDetails(firstName, lastName, email, telephone, password, confirmPassword, subscribe);\n        await new RegisterUserPage(this.web).agreePrivacyPolicy();\n        await new RegisterUserPage(this.web).clickContinueButton();\n});"
+    },
+    {
+      "file": "src/web/steps/RegisterUserSteps.ts",
+      "pattern": "user should see a message {string}",
+      "lines": [
+        18,
+        20
+      ],
+      "source": "Then('user should see a message {string}', async function (message) {\n    await new CommonPage(this.web).verifyTitleMessage(message);\n});"
+    },
+    {
+      "file": "src/web/steps/RegisterUserSteps.ts",
+      "pattern": "user logs out of application",
+      "lines": [
+        22,
+        24
+      ],
+      "source": "Then('user logs out of application', async function () {\n    await new CommonPage(this.web).logout();\n});"
+    }
+  ],
+  "removed": [
+    {
+      "file": "src/support/utils/StringUtil.ts",
+      "kind": "method",
+      "name": "randomNumberString",
+      "qualname": "StringUtil.randomNumberString",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'the user enters the registration details {string}, {string}, {string}, {string}, {string}, {string}, {string}' (src/web/steps/RegisterUserSteps.ts:10)"
+      ],
+      "lines": [
+        103,
+        106
+      ],
+      "source": "public static randomNumberString(length: number): string {\n    const str = randomString.generate({ length: length, charset: 'numeric' });\n    return str;\n  }"
+    },
+    {
+      "file": "src/web/pages/CommonPage.ts",
+      "kind": "method",
+      "name": "logout",
+      "qualname": "CommonPage.logout",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'user logs out of application' (src/web/steps/RegisterUserSteps.ts:22)"
+      ],
+      "lines": [
+        24,
+        27
+      ],
+      "source": "public async logout() {\n        await this.web.element(this.MY_ACCOUNT_LINK, Constants.MY_ACCOUNT).hover();\n        await this.web.element(StringUtil.formatString(this.MENU_LINK, Constants.LOGOUT), Constants.LOGOUT).click();\n    }"
+    },
+    {
+      "file": "src/web/pages/CommonPage.ts",
+      "kind": "method",
+      "name": "navigateToRegisterUser",
+      "qualname": "CommonPage.navigateToRegisterUser",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'user navigate to registration page' (src/web/steps/RegisterUserSteps.ts:6)"
+      ],
+      "lines": [
+        29,
+        32
+      ],
+      "source": "public async navigateToRegisterUser() {\n        await this.web.element(this.MY_ACCOUNT_LINK, Constants.MY_ACCOUNT).hover();\n        await this.web.element(StringUtil.formatString(this.MENU_LINK, Constants.REGISTER), Constants.REGISTER).click();\n    }"
+    },
+    {
+      "file": "src/web/pages/CommonPage.ts",
+      "kind": "method",
+      "name": "verifyTitleMessage",
+      "qualname": "CommonPage.verifyTitleMessage",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'user should see a message {string}' (src/web/steps/RegisterUserSteps.ts:18)"
+      ],
+      "lines": [
+        38,
+        41
+      ],
+      "source": "public async verifyTitleMessage(message: string) {\n        const actualMsg = await this.web.element(this.SUCCESS_MESSAGE_TEXT, Constants.MESSAGE).getTextContent();\n        await Assert.assertEquals(actualMsg, message, Constants.MESSAGE);\n    }"
+    },
+    {
+      "file": "src/web/pages/HomePage.ts",
+      "kind": "class",
+      "name": "HomePage",
+      "qualname": "HomePage",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'user is on home page' (src/web/steps/SearchProductSteps.ts:6)"
+      ],
+      "lines": [
+        5,
+        13
+      ],
+      "source": "export default class HomePage {\n    constructor(private web: UIActions) { }\n    /**\n     * async navigateToHomePage\n     */\n    public async navigateToHomePage() {\n        await this.web.goto(process.env.BASE_URL, \"Home page\");\n    }\n}"
+    },
+    {
+      "file": "src/web/pages/RegisterUserPage.ts",
+      "kind": "class",
+      "name": "RegisterUserPage",
+      "qualname": "RegisterUserPage",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'the user enters the registration details {string}, {string}, {string}, {string}, {string}, {string}, {string}' (src/web/steps/RegisterUserSteps.ts:10)"
+      ],
+      "lines": [
+        6,
+        39
+      ],
+      "source": "export default class RegisterUserPage {    \n    constructor(private web: UIActions) { }\n        \n    private FIRST_NAME_TEXTBOX = \"#input-firstname\";\n    private LAST_NAME_TEXTBOX = \"#input-lastname\";\n    private EMAIL_TEXTBOX = \"#input-email\";\n    private TELEPHONE_TEXTBOX = \"#input-telephone\";\n    private PASSWORD_TEXTBOX = \"#input-password\";\n    private CONFIRM_PASSWORD_TEXTBOX = \"#input-confirm\";\n    private SUBSCRIBE_RADIO = \"[for='input-newsletter-{0}']\";\n    private PRIVACY_POLICY_CHECKBOX = \"[for='input-agree']\";\n    private PRIVACY_POLICY_LINK = \"//a/b[text()='Privacy Policy']\";\n    private CONTINUE_BUTTON = \"[value='Continue']\";\n    \n    public async enterRegistrationDetails(firstName: string, lastName: string, email: string, telephone: string, password: string, confirmPassword: string, subscribe: string) {\n        await this.web.editBox(this.FIRST_NAME_TEXTBOX, Constants.FIRST_NAME).fill(firstName);\n        await this.web.editBox(this.LAST_NAME_TEXTBOX, Constants.LAST_NAME).fill(lastName);\n        await this.web.editBox(this.EMAIL_TEXTBOX, Constants.EMAIL).fill(email);\n        await this.web.editBox(this.TELEPHONE_TEXTBOX, Constants.TELEPHONE).fill(telephone);\n        await this.web.editBox(this.PASSWORD_TEXTBOX, Constants.PASSWORD).fill(password);\n        await this.web.editBox(this.CONFIRM_PASSWORD_TEXTBOX, Constants.CONFIRM_PASSWORD).fill(confirmPassword);\n        await this.web.element(StringUtil.formatString(this.SUBSCRIBE_RADIO, subscribe.toLowerCase()), subscribe.toUpperCase()).click();\n    }\n\n    public async agreePrivacyPolicy() {\n        await Assert.assertTrue(await this.web.element(this.PRIVACY_POLICY_LINK, Constants.PRIVACY_POLICY).isVisible(1),\n            Constants.PRIVACY_POLICY);\n        await this.web.element(this.PRIVACY_POLICY_CHECKBOX, Constants.PRIVACY_POLICY).click();\n    }\n\n    public async clickContinueButton() {\n        await this.web.element(this.CONTINUE_BUTTON, Constants.CONTINUE).click();\n    }\n}"
+    },
+    {
+      "file": "src/support/playwright/actions/UIActions.ts",
+      "kind": "method",
+      "name": "goto",
+      "qualname": "UIActions.goto",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class HomePage (src/web/pages/HomePage.ts)"
+      ],
+      "lines": [
+        105,
+        108
+      ],
+      "source": "public async goto(URL: string, description: string) {\n    Log.info(`Navigate to ${description}`);\n    await this.page.goto(URL, {timeout: CommonConstants.WAIT, waitUntil: \"load\"});\n  }"
+    },
+    {
+      "file": "src/support/playwright/actions/UIElementActions.ts",
+      "kind": "method",
+      "name": "hover",
+      "qualname": "UIElementActions.hover",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed method CommonPage.logout (src/web/pages/CommonPage.ts)",
+        "removed method CommonPage.navigateToRegisterUser (src/web/pages/CommonPage.ts)"
+      ],
+      "lines": [
+        126,
+        130
+      ],
+      "source": "public async hover() {\n    Log.info(`Hovering on ${this.description}`);\n    await this.getLocator().hover();\n    return this;\n  }"
+    },
+    {
+      "file": "src/support/playwright/actions/UIElementActions.ts",
+      "kind": "method",
+      "name": "isVisible",
+      "qualname": "UIElementActions.isVisible",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class RegisterUserPage (src/web/pages/RegisterUserPage.ts)"
+      ],
+      "lines": [
+        211,
+        220
+      ],
+      "source": "public async isVisible(sec: number): Promise<boolean> {\n    let visibility: boolean;\n    Log.info(`Checking if ${this.description} is visible`);\n    try {\n      visibility = await this.getLocator().isVisible({ timeout: sec * CommonConstants.ONE_THOUSAND });\n    } catch (error) {\n      visibility = false;\n    }\n    return visibility;\n  }"
+    },
+    {
+      "file": "src/support/playwright/asserts/Assert.ts",
+      "kind": "method",
+      "name": "assertTrue",
+      "qualname": "Assert.assertTrue",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class RegisterUserPage (src/web/pages/RegisterUserPage.ts)"
+      ],
+      "lines": [
+        11,
+        20
+      ],
+      "source": "public static async assertTrue(condition: boolean, description: string, softAssert = false) {\n        Log.info(`Verifying that ${description} is true`);\n        try {\n            expect(condition, `Expected is 'True' & Actual is '${condition}'`).toBeTruthy();\n        } catch (error) {\n            if (!softAssert) {\n                throw new Error(error);\n            }\n        }\n    }"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "MY_ACCOUNT",
+      "qualname": "Constants.MY_ACCOUNT",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed method CommonPage.logout (src/web/pages/CommonPage.ts)",
+        "removed method CommonPage.navigateToRegisterUser (src/web/pages/CommonPage.ts)"
+      ],
+      "lines": [
+        5,
+        5
+      ],
+      "source": "static readonly MY_ACCOUNT = \"My Account\";"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "LOGOUT",
+      "qualname": "Constants.LOGOUT",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed method CommonPage.logout (src/web/pages/CommonPage.ts)"
+      ],
+      "lines": [
+        6,
+        6
+      ],
+      "source": "static readonly LOGOUT = \"Logout\";"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "REGISTER",
+      "qualname": "Constants.REGISTER",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed method CommonPage.navigateToRegisterUser (src/web/pages/CommonPage.ts)"
+      ],
+      "lines": [
+        7,
+        7
+      ],
+      "source": "static readonly REGISTER = \"Register\";"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "FIRST_NAME",
+      "qualname": "Constants.FIRST_NAME",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class RegisterUserPage (src/web/pages/RegisterUserPage.ts)"
+      ],
+      "lines": [
+        8,
+        8
+      ],
+      "source": "static readonly FIRST_NAME = \"First Name\";"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "LAST_NAME",
+      "qualname": "Constants.LAST_NAME",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class RegisterUserPage (src/web/pages/RegisterUserPage.ts)"
+      ],
+      "lines": [
+        9,
+        9
+      ],
+      "source": "static readonly  LAST_NAME = \"Last Name\";"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "EMAIL",
+      "qualname": "Constants.EMAIL",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class RegisterUserPage (src/web/pages/RegisterUserPage.ts)"
+      ],
+      "lines": [
+        10,
+        10
+      ],
+      "source": "static readonly  EMAIL = \"Email\";"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "TELEPHONE",
+      "qualname": "Constants.TELEPHONE",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class RegisterUserPage (src/web/pages/RegisterUserPage.ts)"
+      ],
+      "lines": [
+        11,
+        11
+      ],
+      "source": "static readonly  TELEPHONE = \"Telephone\";"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "CONFIRM_PASSWORD",
+      "qualname": "Constants.CONFIRM_PASSWORD",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class RegisterUserPage (src/web/pages/RegisterUserPage.ts)"
+      ],
+      "lines": [
+        13,
+        13
+      ],
+      "source": "static readonly  CONFIRM_PASSWORD = \"Confirm Password\";"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "PRIVACY_POLICY",
+      "qualname": "Constants.PRIVACY_POLICY",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class RegisterUserPage (src/web/pages/RegisterUserPage.ts)"
+      ],
+      "lines": [
+        14,
+        14
+      ],
+      "source": "static readonly PRIVACY_POLICY = \"Privacy Policy\";"
+    },
+    {
+      "file": "src/web/constants/Constants.ts",
+      "kind": "field",
+      "name": "CONTINUE",
+      "qualname": "Constants.CONTINUE",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed class RegisterUserPage (src/web/pages/RegisterUserPage.ts)"
+      ],
+      "lines": [
+        15,
+        15
+      ],
+      "source": "static readonly CONTINUE = \"Continue\";"
+    },
+    {
+      "file": "src/web/pages/CommonPage.ts",
+      "kind": "field",
+      "name": "SUCCESS_MESSAGE_TEXT",
+      "qualname": "CommonPage.SUCCESS_MESSAGE_TEXT",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed method CommonPage.verifyTitleMessage (src/web/pages/CommonPage.ts)"
+      ],
+      "lines": [
+        9,
+        9
+      ],
+      "source": "private SUCCESS_MESSAGE_TEXT = \"h1.page-title\";"
+    },
+    {
+      "file": "src/web/pages/CommonPage.ts",
+      "kind": "field",
+      "name": "MY_ACCOUNT_LINK",
+      "qualname": "CommonPage.MY_ACCOUNT_LINK",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed method CommonPage.logout (src/web/pages/CommonPage.ts)",
+        "removed method CommonPage.navigateToRegisterUser (src/web/pages/CommonPage.ts)"
+      ],
+      "lines": [
+        12,
+        12
+      ],
+      "source": "private MY_ACCOUNT_LINK = \"//li[contains(@class,'dropdown')]//span[contains(text(),'My account')]\";"
+    },
+    {
+      "file": "src/web/pages/CommonPage.ts",
+      "kind": "field",
+      "name": "MENU_LINK",
+      "qualname": "CommonPage.MENU_LINK",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed method CommonPage.logout (src/web/pages/CommonPage.ts)",
+        "removed method CommonPage.navigateToRegisterUser (src/web/pages/CommonPage.ts)"
+      ],
+      "lines": [
+        13,
+        13
+      ],
+      "source": "private MENU_LINK = \"//ul[contains(@class,'dropdown-menu')]//span[contains(text(),'{0}')]\";"
+    }
+  ],
+  "kept_notes": [],
+  "edited_files": [
+    "src/support/playwright/actions/UIActions.ts",
+    "src/support/playwright/actions/UIElementActions.ts",
+    "src/support/playwright/asserts/Assert.ts",
+    "src/support/utils/StringUtil.ts",
+    "src/web/constants/Constants.ts",
+    "src/web/pages/CommonPage.ts",
+    "src/web/steps/SearchProductSteps.ts"
+  ],
+  "deleted_files": [
+    "src/web/pages/HomePage.ts",
+    "src/web/pages/RegisterUserPage.ts",
+    "src/web/steps/RegisterUserSteps.ts"
+  ],
+  "unused_imports_removed": {
+    "src/web/pages/CommonPage.ts": [
+      "Assert",
+      "StringUtil"
+    ],
+    "src/web/pages/HomePage.ts": [
+      "UIActions"
+    ],
+    "src/web/pages/RegisterUserPage.ts": [
+      "UIActions",
+      "Assert",
+      "StringUtil",
+      "Constants"
+    ],
+    "src/web/steps/RegisterUserSteps.ts": [
+      "Given",
+      "Then",
+      "When",
+      "StringUtil",
+      "CommonPage",
+      "RegisterUserPage"
+    ],
+    "src/web/steps/SearchProductSteps.ts": [
+      "HomePage"
+    ]
+  },
+  "feature_file_edited": "features/web/register_user.feature",
+  "original_steps_still_bound_in_view": [],
+  "view_compile_notes": []
+}

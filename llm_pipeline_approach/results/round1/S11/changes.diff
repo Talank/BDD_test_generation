@@ -1,0 +1,2 @@
+- @Then("the post should be deleted successfully")
++ @Then("the delete request should return a successful status code")

@@ -1,0 +1,43 @@
+{
+  "subject": "S5",
+  "project": "cucumber-js-tsflow",
+  "scenario": "Binding named hooks",
+  "scenario_changed": true,
+  "smelly": {
+    "generations": 3,
+    "match": "3/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.9355,
+    "embedding_cosine": 0.9601,
+    "passed": [
+      "6/6",
+      "6/6",
+      "6/6"
+    ],
+    "mutants_killed": [
+      "38/38",
+      "38/38",
+      "38/38"
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "3/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.9431,
+    "embedding_cosine": 0.9643,
+    "passed": [
+      "6/6",
+      "6/6",
+      "6/6"
+    ],
+    "mutants_killed": [
+      "38/38",
+      "38/38",
+      "38/38"
+    ]
+  },
+  "identified_smells": [
+    "Unstated Assertion"
+  ]
+}

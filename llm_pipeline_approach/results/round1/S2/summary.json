@@ -1,0 +1,41 @@
+{
+  "subject": "S2",
+  "project": "fastify-boilerplate",
+  "scenario": "I can create a user",
+  "scenario_changed": false,
+  "smelly": {
+    "generations": 3,
+    "match": "2/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.8686,
+    "embedding_cosine": 0.914,
+    "passed": [
+      "4/4",
+      "4/4",
+      "4/4"
+    ],
+    "mutants_killed": [
+      "26/26",
+      "26/26 +1",
+      "26/26"
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "3/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.8821,
+    "embedding_cosine": 0.934,
+    "passed": [
+      "4/4",
+      "4/4",
+      "4/4"
+    ],
+    "mutants_killed": [
+      "26/26",
+      "26/26",
+      "26/26"
+    ]
+  },
+  "identified_smells": []
+}

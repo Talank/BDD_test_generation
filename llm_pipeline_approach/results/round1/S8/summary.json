@@ -1,0 +1,46 @@
+{
+  "subject": "S8",
+  "project": "ALKiln",
+  "scenario": "I compare different PDFs",
+  "scenario_changed": true,
+  "smelly": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.7994,
+    "embedding_cosine": 0.8924,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.7891,
+    "embedding_cosine": 0.8932,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "identified_smells": [
+    "Hidden Action",
+    "Misplaced Action",
+    "Misplaced Verification",
+    "Unverified Action"
+  ]
+}

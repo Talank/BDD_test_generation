@@ -1,0 +1,7 @@
+services:
+  runner:
+    build: .
+    image: bdd-eval/playwright-cucumber-sample
+    environment:
+      {BROWSER: chromium, TEST_TIMEOUT: "2", BROWSER_LAUNCH_TIMEOUT: "0", WAIT_TIMEOUT: "1", RETRIES: "0", PARALLEL_THREAD: "1",
+       RECORD_VIDEO: "false", ENVIRONMENT: STG, BASE_URL: "https://ecommerce-playground.lambdatest.io/index.php"}

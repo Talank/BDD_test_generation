@@ -1,0 +1,26 @@
+Goal: fix the smells in the Gherkin scenario in this folder, then use the test generator to produce step
+definitions for the original scenario and for your fixed one.
+
+This folder holds:
+- scenario.feature              the scenario
+- step_definitions.ts       the step definitions its steps run
+- smell_catalog.csv             the scenario smells you can report
+
+You can run two tools:
+- ./check                       checks fixed.feature and changes.diff against the fixing rules; prints "ok"
+- ./generate original|fixed K   the test generator: writes smelly/genK.ts or fixed/genK.ts.
+                                It never sees step_definitions.ts. Never write step definitions yourself.
+
+Fixing rules:
+Rewrite the scenario so that it accurately describes what the step definitions do while making minimal necessary changes.
+Change a step only if a reader of the scenario would be misled about the behavior being tested.
+While rewriting the scenario, do not create new steps which would make us change the step definitions as well.
+Our goal is to change the steps in scenario but not the step definition.
+It is fine to change the scenario step regex in the step definition but we should not split or merge the step definitions.
+
+When you are done, this folder must hold:
+- smells.json      a list of {"step", "smell" (a catalog name), "evidence"}; an empty list if there is no smell
+- fixed.feature    the fixed scenario (a copy of scenario.feature if there is no smell)
+- changes.diff     the changed step-definition lines: the original line copied exactly, prefixed with "- ",
+                   then the new line, prefixed with "+ " (empty if no line changes). ./check must print "ok": true.
+- smelly/gen1..3.ts and fixed/gen1..3.ts, made with ./generate original K and ./generate fixed K

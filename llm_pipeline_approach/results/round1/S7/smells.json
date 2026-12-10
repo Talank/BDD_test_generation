@@ -1,0 +1,17 @@
+[
+  {
+    "step": "I sign",
+    "smell": "Misplaced Action",
+    "evidence": "In scenario @o13 there is no When step, so the action under test (signing via scope.steps.sign) is written as an And under the Given block."
+  },
+  {
+    "step": "I tap to continue",
+    "smell": "Misplaced Action",
+    "evidence": "Both scenarios write this step as Then, but its definition only performs an action: scope.setFields with ensure_navigation: true, which submits the page and checks nothing."
+  },
+  {
+    "step": "I sign",
+    "smell": "Unverified Action",
+    "evidence": "In scenario @o13 nothing checks the effect of signing, because its only Then step ('I tap to continue') is a navigation action rather than an assertion."
+  }
+]

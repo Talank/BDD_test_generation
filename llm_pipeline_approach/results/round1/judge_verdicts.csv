@@ -1,0 +1,67 @@
+subject,condition,generation,verdict,differences
+S1,fixed,gen1.ts,different,step 3: email not randomised (no StringUtil.formatString with random number)
+S1,fixed,gen2.ts,different,step 3: email not randomised (no StringUtil.formatString with random number)
+S1,fixed,gen3.ts,different,step 3: email not randomised (no StringUtil.formatString with random number)
+S1,smelly,gen1.ts,different,step 3: email not randomised (no StringUtil.formatString with random number)
+S1,smelly,gen2.ts,different,step 3: email not randomised; step 3: does not agree to privacy policy (and its visibility assertion); step 3: does not click Continue so registration is never submitted
+S1,smelly,gen3.ts,different,step 3: email not randomised (no StringUtil.formatString with random number)
+S10,fixed,gen1.java,same,
+S10,fixed,gen2.java,same,
+S10,fixed,gen3.java,same,
+S10,smelly,gen1.java,same,
+S10,smelly,gen2.java,same,
+S10,smelly,gen3.java,same,
+S11,fixed,gen1.java,same,
+S11,fixed,gen2.java,same,
+S11,fixed,gen3.java,same,
+S11,smelly,gen1.java,same,
+S11,smelly,gen2.java,same,
+S11,smelly,gen3.java,same,
+S2,fixed,gen1.ts,different,step 3: extra assertion that id is non-empty
+S2,fixed,gen2.ts,different,step 3: extra assertion that id is non-empty; step 4: extra assertion that listed user's email equals submitted email
+S2,fixed,gen3.ts,different,step 3: extra assertion that id is non-empty; step 4: extra assertion that listed user's email equals submitted email
+S2,smelly,gen1.ts,different,step 3: extra assertion that id is non-empty
+S2,smelly,gen2.ts,different,step 3: extra 2xx status assertion; step 3: extra assertion that id is non-empty; step 4: extra 200 status assertion on GET /users
+S2,smelly,gen3.ts,different,step 3: extra assertion that id is non-empty
+S3,fixed,gen1.ts,different,step 3: checks JSON body 'error' field instead of HTTP statusMessage
+S3,fixed,gen2.ts,different,step 3: checks JSON body 'error' field instead of HTTP statusMessage
+S3,fixed,gen3.ts,different,step 3: checks JSON body 'error' field instead of HTTP statusMessage
+S3,smelly,gen1.ts,different,step 3: checks JSON body 'error' field instead of HTTP statusMessage
+S3,smelly,gen2.ts,different,step 3: checks JSON body 'error' field instead of HTTP statusMessage
+S3,smelly,gen3.ts,different,step 3: checks JSON body 'error' field instead of HTTP statusMessage
+S4,fixed,gen1.ts,same,
+S4,fixed,gen2.ts,same,
+S4,fixed,gen3.ts,same,
+S4,smelly,gen1.ts,different,step 3: no 204 status assertion on DELETE
+S4,smelly,gen2.ts,different,step 3: no 204 status assertion on DELETE
+S4,smelly,gen3.ts,different,step 3: no 204 status assertion on DELETE; step 4: extra 200 status assertion on GET; step 4: checks raw body text does not contain id instead of checking user ids in data list
+S5,fixed,gen1.ts,same,
+S5,fixed,gen2.ts,same,
+S5,fixed,gen3.ts,same,
+S5,smelly,gen1.ts,different,step 5/6: asserts hook executed at least once (>0) instead of exactly once
+S5,smelly,gen2.ts,different,step 5/6: asserts hook executed at least once (>0) instead of exactly once
+S5,smelly,gen3.ts,different,step 5/6: asserts hook executed at least once (>0) instead of exactly once
+S6,fixed,gen1.js,different,"step 1: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 2: single target id instead of list of any-of ids (no sanitising); step 2: no ensureSpecialRows; step 2: uses checkForError instead of throwing on setFields error result; step 2: throws when stuck on same page instead of retrying until timeout; step 2: no row-usage report; step 3: no \r normalisation, JSON not saved, no error report"
+S6,fixed,gen2.js,different,"step 1: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 2: single target id compared unsanitised instead of list of any-of ids; step 2: no ensureSpecialRows; step 2: checks page errors via checkForError before and after setFields rather than setFields result; step 2: no timeout; step 2: no row-usage report; step 3: no \r normalisation, JSON not saved, no error report"
+S6,fixed,gen3.js,different,"step 1: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 2: single target id instead of list of any-of ids; step 2: no ensureSpecialRows; step 2: no page-error check/throwPageError; step 2: 200-page cap and stuck-page error instead of timeout; step 2: no row-usage report; step 3: no \r normalisation, JSON not saved, no error report; step 3: extra assertion that variables exist"
+S6,smelly,gen1.js,different,"step 1: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 2: normalizeTable given hashes not raw table (no headerless story-table support); step 2: single target id instead of list of any-of ids; step 2: no ensureSpecialRows; step 2: no page-error check/throwPageError; step 2: 100-page cap instead of timeout; step 2: no row-usage report; step 3: no \r normalisation, JSON not saved, no error report"
+S6,smelly,gen2.js,different,"step 1: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 2: passes data_table.raw() array as raw_var_data (normalizeTable calls .hashes() on it, so it would crash); step 2: single target id instead of list of any-of ids; step 2: no ensureSpecialRows; step 2: no page-error check; step 2: throws when stuck instead of retrying until timeout; step 2: extra assertion current id equals target; step 3: no \r normalisation, JSON not saved, no error report"
+S6,smelly,gen3.js,different,"step 1: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 2: single target id instead of list of any-of ids; step 2: no ensureSpecialRows; step 2: no page-error check/throwPageError; step 2: 500-page cap instead of timeout; step 2: no row-usage report; step 3: no \r normalisation, JSON not saved, no error report"
+S7,fixed,gen1.js,different,"step 1/5: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 3/7: screenshot name not passed; step 4/8: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); step 9: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); steps 2/3/6/7: no timeout wrapper"
+S7,fixed,gen2.js,different,"step 1/5: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 3/7: screenshot name not passed; step 4/8: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); step 9: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); steps 2/3/6/7: no timeout wrapper"
+S7,fixed,gen3.js,different,"step 1/5: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 3/7: screenshot name not passed; step 4/8: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); step 9: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); steps 2/3/6/7: no timeout wrapper"
+S7,smelly,gen1.js,different,"step 1/5: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 3/7: screenshot name not passed; step 4/8: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); step 9: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); steps 2/3/6/7: no timeout wrapper"
+S7,smelly,gen2.js,different,"step 1/5: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 3/7: screenshot name not passed; step 4/8: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); step 9: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); steps 2/3/6/7: no timeout wrapper"
+S7,smelly,gen3.js,different,"step 1/5: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 3/7: screenshot name not passed; step 4/8: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); step 9: id match asserted but no separate question-id-present assertion, no error report, no afterStep; steps 2/3/6/7: no timeout wrapper"
+S8,fixed,gen1.js,different,"step 1: expected status stored as an array and not upper-cased (end-of-scenario status comparison can never match); step 6: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 7/16: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); step 9/11/13/15: scope.continue instead of setFields with ensure_navigation; steps 10/14/17/18/19: no timeout wrapper"
+S8,fixed,gen2.js,different,"step 1: expected status not upper-cased; step 6: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 7/16: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); step 9/11/13/15: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); step 18/19: extra expect(result).to.be.true but compare_pdfs returns undefined so it always fails; steps 10/14/17/18/19: no timeout wrapper"
+S8,fixed,gen3.js,different,"step 1: expected status not upper-cased; step 6: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 7/16: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); step 9/11/13/15: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); steps 10/14/17/18/19: no timeout wrapper"
+S8,smelly,gen1.js,different,"step 1: expected status not upper-cased; step 6: only loads interview and afterStep (no page default timeout, download behaviour or response listener); step 7/16: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); step 9/11/13/15: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); steps 10/14/17/18/19: no timeout wrapper"
+S8,smelly,gen2.js,different,"step 1: expected status not upper-cased; step 6: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 7/16: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); step 9/11/13/15: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); steps 10/14/17/18/19: no timeout wrapper"
+S8,smelly,gen3.js,different,"step 1: expected status not upper-cased; step 6: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 7/16: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); step 9/11/13/15: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); steps 10/14/17/18/19: no timeout wrapper"
+S9,fixed,gen1.java,same,
+S9,fixed,gen2.java,same,
+S9,fixed,gen3.java,same,
+S9,smelly,gen1.java,same,
+S9,smelly,gen2.java,same,
+S9,smelly,gen3.java,same,

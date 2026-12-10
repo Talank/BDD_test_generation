@@ -1,0 +1,12 @@
+id,project,scenario_title,manual_smells,test_runs_here,g1_smelly_generation_matches,g1_agent_fixed_generation_matches,g1_agent_outcome,g1_agent_proved
+S1,playwright-cucumber-sample,register a new user,Hidden Action,no,no,no,neither matches,no
+S2,fastify-boilerplate,I can create a user,Ambiguous Test,yes,no,-,not fixed,no
+S3,fastify-boilerplate,I try to create a user with invalid data,Ambiguous Test,yes,no,-,not fixed,no
+S4,fastify-boilerplate,I can delete a user,Misplaced Verification; Hidden Assertion,yes,no,no,neither matches,no
+S5,cucumber-js-tsflow,Binding named hooks,Unstated Assertion,yes,no,no,neither matches,no
+S6,ALKiln,I can match JSON page var to str,Misplaced Action,no,no,no,neither matches,no
+S7,ALKiln,I take a screenshot of the signature,Unverified Action; Misplaced Action,no,no,no,neither matches,no
+S8,ALKiln,I compare different PDFs,Unverified Action; Misplaced Action; Misplaced Verification,no,no,no,neither matches,no
+S9,teswiz,Validate price change in last 24 hrs,Misplaced Action,no,no,no,neither matches,no
+S10,teswiz,Validate price change percentage for BTC,Misplaced Action,no,no,no,neither matches,no
+S11,teswiz,Verify we are able to update and delete a new post,Ambiguous Test; Misplaced Action,yes,no,-,not fixed,no

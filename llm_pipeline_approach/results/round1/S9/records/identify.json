@@ -1,0 +1,43 @@
+{
+  "answer": "```json\n[\n  {\n    \"step\": \"I send GET request for crypto <symbol>\",\n    \"smell\": \"Misplaced Action\",\n    \"evidence\": \"The scenario has no When step, and the action under test (calling CryptoAPIBL().getDataUsingCryptoSymbol(symbol) to fetch the crypto data whose price change is then checked) is written as a Given.\"\n  }\n]\n```",
+  "error": null,
+  "cost_usd": 0.024464,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2137,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 368,
+    "output_tokens_details": {
+      "thinking_tokens": 237
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2137,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 368,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 2137,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2137
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt": "Below is a Gherkin scenario, the step definitions its steps run, and a catalog of scenario smells.\n\n## Scenario\n@cryptoAPI @api\nFeature: Crypto-Currency data change\n# CONFIG=./configs/api_local_config.properties TAG=cryptoAPI PLATFORM=api ./gradlew run\n\n  @priceChange\n  Scenario Outline: Validate price change in last 24 hrs for  crypto currency <symbol>\n    Given I send GET request for crypto <symbol>\n    Then price change should be less than <maxPriceChange>\n    Examples:\n    | symbol    | maxPriceChange |\n    | \"LTCUSDT\" |       75       |\n    | \"ETHUSDT\" |       200      |\n    | \"BNBUSDT\" |       55       |\n    | \"XRPUSDT\" |       80       |\n\n## Step definitions\n// src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java\n@Given(\"I send GET request for crypto {string}\")\n    public void iSendGETRequestWithValidCryptoSymbol(String symbol) {\n        jsonResponse = new CryptoAPIBL().getDataUsingCryptoSymbol(symbol);\n    }\n\n// src/test/java/com/znsio/teswiz/steps/CryptoAPISteps.java\n@Then(\"price change should be less than {int}\")\n    public void iVerifyPriceChangeIsLessThan(int maxPriceChange) {\n        new CryptoAPIBL().verifypriceChange(jsonResponse, maxPriceChange);\n    }\n\n## Smell catalog (CSV: smell name, ..., description)\nIssue type,Scenarios,In [6]?,In [7]'s catalog?,In [40]?,Need to look at the step definition?,Issue description\nEmpty Step Definition,29,no,no,no,yes,\"The step definition that the step matches has an empty body, or a body that only logs.\"\nMissing Precondition,26,no,no,no,no,The scenario has no Given step and no Background.\nMisplaced Action,23,no,yes,yes,no,\"An action is written as a check (Then) or, when the scenario has no When, the action under test is written as a Given.\"\nHidden Action,22,no,no,no,yes,\"The step definition does an action that the step text does not mention, and a later step or the verdict depends on it.\"\nHidden Test Data,20,no,no,no,yes,\"The step does not say what test data it uses, and the step definition uses a fixed value that appears only in the code.\"\nUnverified Action,17,no,yes,yes,no,An action (When) is not followed by any check of its effect. Either the Then step is not in the scenario or the Then step is an action rather than a verification.\nTitle-Step Mismatch,8,no,no,no,no,The scenario title claims a behaviour that no step shows or checks.\nMisplaced Verification,7,no,yes,yes,no,A check (expected result) is written in Given or When step or an And/But following a Given or When step.\nAmbiguous Test,5,yes,yes,yes,no,\"The step is vague: it does not say which thing, value or result is meant. These steps can be implemented in multiple right ways.\"\nWeak Verification,5,no,no,no,yes,The Then text claims more than its step definition checks.\nHidden Assertion,4,no,no,no,yes,\"The code of a Given or When step asserts something, so a setup or action step can fail the test.\"\nInconsistent Wording,4,yes,no,no,yes,Two step definitions with different wording run the same code.\nMissing Action,2,no,no,no,no,The scenario has no action at all: no When step and no action written under another keyword.\nIgnored Parameter,2,no,no,no,yes,The step text gives a value (a parameter) that the step definition never uses.\nOrder-Dependent Scenario,2,no,no,no,yes,\"The scenario needs another scenario to run first (shared state), so it fails when run alone.\"\nUnperformed Action,2,no,no,no,yes,The step text states an action that its step definition does not do.\nUnstated Assertion,2,no,no,no,yes,The Then step definition checks more than its text says (for example an exact count). Opposite of Weak Verification.\n\n## Task\nFind the smells in this scenario: places where a reader of the steps would be misled about what the step\ndefinitions do. Compare each step with the code it runs. Report only real smells from the catalog, with evidence\nfrom the code. If there is none, return an empty list.\n\nReturn one ```json block: a list of {\"step\": \"<step text>\", \"smell\": \"<catalog name>\", \"evidence\": \"<one sentence>\"}.\n",
+  "model": "claude-opus-5-5",
+  "backend": "cli",
+  "seconds": 41.7
+}

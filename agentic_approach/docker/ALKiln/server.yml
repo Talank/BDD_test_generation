@@ -1,0 +1,15 @@
+# The docassemble server the ALKiln tests run against (published image, local only). Started once by server.sh.
+services:
+  docassemble:
+    image: jhpyle/docassemble:latest
+    environment:
+      {DAHOSTNAME: docassemble, DA_ADMIN_EMAIL: admin@example.com, DA_ADMIN_PASSWORD: "@123abcdefg",
+       DA_ADMIN_API_KEY: abcd1234abcd1234abcd5678abdc5678, LOCALE: en_US.UTF-8, TIMEZONE: America/New_York,
+       USEHTTPS: "false", USELETSENCRYPT: "false", BEHINDHTTPSLOADBALANCER: "false", USEMINIO: "false",
+       S3ENABLE: "false", AZUREENABLE: "false", EC2: "false"}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf 'http://localhost/health_check?ready=1' | grep -q OK || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 60
+      start_period: 60s

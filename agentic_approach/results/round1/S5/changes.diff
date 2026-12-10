@@ -1,0 +1,2 @@
+- @then("the hook {string} was executed on scenario {string}")
++ @then("the hook {string} was executed exactly once on scenario {string}")

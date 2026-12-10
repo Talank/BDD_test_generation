@@ -1,0 +1,22 @@
+[
+  {
+    "step": "And I sign",
+    "smell": "Misplaced Action",
+    "evidence": "Scenario @o13 has no When step; the action under test (signing, via scope.steps.sign) is written as an And under Given. Fixed: 'When I sign'."
+  },
+  {
+    "step": "Then I tap to continue",
+    "smell": "Misplaced Action",
+    "evidence": "Scenario @o13: the step definition only submits the page (scope.setFields with ensure_navigation: true); it is an action written as a Then check. Fixed: 'And I tap to continue' under When."
+  },
+  {
+    "step": "Then I tap to continue",
+    "smell": "Unverified Action",
+    "evidence": "Scenario @o13: no step checks the effect of signing/continuing; its only Then step ('I tap to continue') is an action, not a verification."
+  },
+  {
+    "step": "Then I tap to continue",
+    "smell": "Misplaced Action",
+    "evidence": "Scenario @o16: the step definition only submits the page (scope.setFields with ensure_navigation: true); it is an action written as a Then check placed before the real check 'Then the question id should be \"the end\"'. Fixed: 'And I tap to continue' under When."
+  }
+]

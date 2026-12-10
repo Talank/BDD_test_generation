@@ -1,0 +1,7 @@
+[
+  {
+    "step": "And I get to \"showifs\" with this data:",
+    "smell": "Misplaced Action",
+    "evidence": "The scenario has no When step. This step is the action under test: its step definition (registered with When) fills in the table's fields and keeps pressing continue until it reaches the \"showifs\" page, and the Then steps check the JSON values this step set. Written as 'And' after a Given, it reads as setup instead of the action under test."
+  }
+]

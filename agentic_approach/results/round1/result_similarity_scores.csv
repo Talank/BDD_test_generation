@@ -1,0 +1,12 @@
+project name,scenario name,identified smells,similarity score with smelly scenario,similarity score with fixed scenario,scenario changed,smelly: tests passing,fixed: tests passing,smelly: developer's mutant kills also killed,fixed: developer's mutant kills also killed,smelly: coverage Jaccard,fixed: coverage Jaccard,smelly: lexical cosine,fixed: lexical cosine,smelly: embedding cosine,fixed: embedding cosine
+playwright-cucumber-sample,register a new user,Hidden Action; Misplaced Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.9666,0.9704,0.9754,0.9632
+teswiz,Validate price change percentage for BTC,Misplaced Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.8725,0.9427,0.9187,0.9669
+teswiz,Verify we are able to update and delete a new post,,1.0,1.0,False,5/5 5/5 5/5,5/5 5/5 5/5,9/9 9/9 9/9,9/9 9/9 9/9,1.0,1.0,0.9666,0.9376,0.9594,0.9439
+fastify-boilerplate,I can create a user,,1.0,1.0,False,4/4 4/4 4/4,4/4 4/4 4/4,26/26 26/26 26/26,26/26 26/26 26/26,1.0,1.0,0.8743,0.8744,0.9449,0.9369
+fastify-boilerplate,I try to create a user with invalid data,,0.0,0.0,False,15/15 15/15 15/15,15/15 15/15 15/15,45/45 +1 45/45 +1 45/45 +1,45/45 +1 45/45 +1 45/45 +1,1.0,1.0,0.9064,0.9095,0.9162,0.9198
+fastify-boilerplate,I can delete a user,Hidden Assertion; Misplaced Action,0.0,0.0,True,4/4 4/4 4/4,4/4 4/4 4/4,26/30 19/30 19/30,29/30 +1 29/30 29/30,1.0,1.0,0.8955,0.8623,0.928,0.8584
+cucumber-js-tsflow,Binding named hooks,Unstated Assertion,1.0,1.0,True,6/6 6/6 6/6,6/6 6/6 6/6,38/38 38/38 38/38,38/38 38/38 38/38,1.0,1.0,0.9355,0.9431,0.9601,0.9643
+ALKiln,I can match JSON page var to str,Misplaced Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.656,0.6274,0.8139,0.7092
+ALKiln,I take a screenshot of the signature,Misplaced Action; Unverified Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.7938,0.7896,0.8032,0.7991
+ALKiln,I compare different PDFs,Misplaced Action; Misplaced Verification,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.7754,0.7863,0.8413,0.8823
+teswiz,Validate price change in last 24 hrs,Misplaced Action,0.0,0.0,True,- - -,- - -,- - -,- - -,,,0.923,0.9586,0.9454,0.9672

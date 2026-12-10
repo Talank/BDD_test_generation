@@ -1,0 +1,32 @@
+[
+  {
+    "step": "Given the final Scenario status should be \"failed\"",
+    "smell": "Misplaced Verification",
+    "evidence": "This is an expected result written as a Given; the code only stores `scope.expected_status` so the outcome can be checked at the end of the scenario, which makes it a check, not a precondition."
+  },
+  {
+    "step": "And the Scenario report should include:",
+    "smell": "Misplaced Verification",
+    "evidence": "These expected report entries (ALK0156, ALK0157, '-  diff', ALK0093) are written under Given; the code pushes them into `scope.expected_in_report` so they can be checked against the report after the scenario ends."
+  },
+  {
+    "step": "Given I start the interview at \"test_pdf\"",
+    "smell": "Hidden Action",
+    "evidence": "Besides loading the interview, the code sends `Page.setDownloadBehavior` so files save into `scope.paths.scenario` and adds a 'response' download listener, and the later 'I download' and PDF-compare steps depend on both."
+  },
+  {
+    "step": "Then I sign",
+    "smell": "Misplaced Action",
+    "evidence": "This step is written as a Then but only performs an action: it calls `scope.steps.sign(scope)` and verifies nothing."
+  },
+  {
+    "step": "When I set the var \"x[i].name.first\" to \"Proxyname1 diff\"",
+    "smell": "Unverified Action",
+    "evidence": "The code only calls `set_regular_var`, and the next steps ('I tap to continue', 'Then I sign') are actions, so nothing checks the value that was set."
+  },
+  {
+    "step": "And I expect the baseline PDF \"DOES_NOT_EXIST.pdf\" and the new PDF \"2_signature.pdf\" to be the same",
+    "smell": "Misplaced Verification",
+    "evidence": "This step runs the `compare_pdfs` check but follows 'When I download \"2_signatu\"' as an And, so it reads as part of the When action rather than as a Then."
+  }
+]

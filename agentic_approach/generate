@@ -1,0 +1,9 @@
+#!/bin/sh
+# ./generate original K  or  ./generate fixed K   the test generator tool given to the agent (set up by run.sh)
+case "$2" in [1-9]) ;; *) echo "usage: ./generate original|fixed K (K = 1..9)"; exit 2 ;; esac
+case "$1" in
+  original) set -- --feature "$ROOT/subjects/$ID/original.feature" --out "$BOX/smelly/gen$2$EXT" ;;
+  fixed)    set -- --feature "$BOX/fixed.feature" --fix-diff "$BOX/changes.diff" --out "$BOX/fixed/gen$2$EXT" ;;
+  *) echo "usage: ./generate original|fixed K (K = 1..9)"; exit 2 ;;
+esac
+cd "$ROOT" && exec .venv/bin/python tool/generate.py --subject "$ID" "$@"

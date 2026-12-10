@@ -1,0 +1,24 @@
+{
+  "status": "new",
+  "feature_path": "subjects/S10/original.feature",
+  "test_root_pinned": "",
+  "generated": true,
+  "code": "g1/S10/smelly/gen1.java",
+  "code_chars": 1671,
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 33527,
+    "output_tokens": 1454,
+    "output_tokens_details": null,
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "seconds": 12.0
+}

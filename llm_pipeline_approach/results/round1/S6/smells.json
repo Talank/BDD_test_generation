@@ -1,0 +1,7 @@
+[
+  {
+    "step": "And I get to \"showifs\" with this data:",
+    "smell": "Misplaced Action",
+    "evidence": "The scenario has no When step, yet this step is the main action: its definition (registered with When) loops through pages calling scope.setFields to fill every row in the table and navigate. It is written as an And under Given, so it reads as setup rather than the action whose effects the Then steps check."
+  }
+]

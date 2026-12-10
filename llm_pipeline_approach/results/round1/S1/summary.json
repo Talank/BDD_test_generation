@@ -1,0 +1,44 @@
+{
+  "subject": "S1",
+  "project": "playwright-cucumber-sample",
+  "scenario": "register a new user",
+  "scenario_changed": true,
+  "smelly": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.9666,
+    "embedding_cosine": 0.9754,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": null,
+    "lexical_cosine": 0.9713,
+    "embedding_cosine": 0.9717,
+    "passed": [
+      null,
+      null,
+      null
+    ],
+    "mutants_killed": [
+      null,
+      null,
+      null
+    ]
+  },
+  "identified_smells": [
+    "Hidden Action",
+    "Misplaced Action"
+  ]
+}

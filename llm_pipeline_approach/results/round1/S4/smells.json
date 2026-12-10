@@ -1,0 +1,12 @@
+[
+  {
+    "step": "I send a request to delete my user",
+    "smell": "Misplaced Action",
+    "evidence": "The scenario has no When step, so the action under test (the DELETE request to /api/v1/users/{id}) is written as a Given."
+  },
+  {
+    "step": "I send a request to delete my user",
+    "smell": "Hidden Assertion",
+    "evidence": "The step definition runs assert.strictEqual(response.statusCode, 204), so this Given step can fail the test even though its text only describes sending a request."
+  }
+]

@@ -1,0 +1,49 @@
+package com.znsio.teswiz.steps;
+
+import com.znsio.teswiz.businessLayer.restUser.JsonPlaceHolderBL;
+import com.znsio.teswiz.context.SessionContext;
+import com.znsio.teswiz.context.TestExecutionContext;
+import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import kong.unirest.json.JSONObject;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class GeneratedSteps {
+    private static final Logger LOGGER = LogManager.getLogger(GeneratedSteps.class.getName());
+    private final TestExecutionContext context;
+    private JSONObject jsonResponse;
+    private int deleteStatus;
+
+    public GeneratedSteps() {
+        context = SessionContext.getTestExecutionContext(Thread.currentThread().getId());
+        LOGGER.info("context: " + context.getTestName());
+    }
+
+    @Given('<step 1>')
+    public void iCreateANewPost() {
+        new JsonPlaceHolderBL().createPost();
+    }
+
+    @And('<step 2>')
+    public void iModifyTitleOfTheCreatedPost() {
+        jsonResponse = new JsonPlaceHolderBL().updatePost();
+    }
+
+    @Then('<step 3>')
+    public void theTitleOfThePostShouldBeUpdated() {
+        new JsonPlaceHolderBL().verifyPostUpdatedSuccessfully(jsonResponse);
+    }
+
+    @When('<step 4>')
+    public void iDeleteTheModifiedPost() {
+        deleteStatus = new JsonPlaceHolderBL().deletePost();
+    }
+
+    @Then('<step 5>')
+    public void theDeleteRequestShouldReturnASuccessfulStatusCode() {
+        new JsonPlaceHolderBL().verifyIfPostDeleted(deleteStatus);
+    }
+}

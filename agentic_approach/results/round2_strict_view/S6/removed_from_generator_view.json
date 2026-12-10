@@ -1,0 +1,186 @@
+{
+  "id": "S6",
+  "project": "ALKiln",
+  "repo": "repos/ALKiln",
+  "test_dirs": [
+    "lib",
+    "tests"
+  ],
+  "rule": "removed = test-code declarations referenced by held bindings or removed code and nowhere in the remaining code (name-based, transitive, fixpoint; imports/export-name lines are not uses; strings count as uses)",
+  "held_bindings": [
+    {
+      "file": "lib/steps.js",
+      "pattern": "I start the interview at \"([^\"]+)\"",
+      "lines": [
+        193,
+        273
+      ],
+      "source": "Given(/I start the interview at \"([^\"]+)\"/, {timeout: -1}, async (file_name) => {  // \u221a\n\n  // Load the right interview page\n  await scope.load( scope, file_name );\n\n  // The page timeout is set in here too in case someone set a custom timeout\n  // just before a page was loaded for the Scenario. Move this to just after page creation?\n  // The function itself won't really timeout here, so we don't need to wrap it in\n  // a custom timeout\n  await scope.page.setDefaultTimeout( scope.timeout );  // overrides outer default timeout\n\n  // TODO: Move this to the `download` Step and only do it once per scenario\n  // Allow developer to save download files\n  let custom_download_behavior_timeout = new Promise(async ( resolve, reject ) => {\n    let page_timeout = setTimeout(function() {reject( `\ud83e\udd15 ALK0057 ERROR: Took too long to set download behavior.` ); }, scope.timeout);\n    // self-invoke an anonymous async function so we don't have to\n    // abstract the details of resolving and rejecting.\n    (async function() {\n      // I've seen stuff take an extra moment or two. Shame to have it everywhere\n      try {\n        // Interview files should get downloaded to downloads folder\n        await scope.page._client().send('Page.setDownloadBehavior', {\n          behavior: 'allow',\n          downloadPath: path.resolve( scope.paths.scenario ),  // Save in root of this scenario\n        });\n        resolve();\n      } catch ( err ) { reject( err ); }\n      // prevent temporary hang at end of tests\n      finally { clearTimeout( page_timeout ); }\n    })();\n  });  // ends custom_download_behavior_timeout\n  await custom_download_behavior_timeout;\n\n  // ---- EVENT LISTENERS ----\n\n  // TODO: Wait for download to complete doesn't work. See notes in\n  // scope.js scope.detectDownloadComplete()\n\n  // ~Wait for possible download. From https://stackoverflow.com/a/51423688~\n  scope.page.on('response', async response => {\n    // Note: We can expect that only one file will be getting downloaded\n    // at any one time since each step completes synchronously\n    // If response has a file in it that matches the file we are downloading\n    // Sadly, 'content-disposition' isn't working. We're not sure what will.\n    if ( response.headers()['content-disposition'] && (response.headers()['content-disposition']).includes(`attachment;filename=${scope.toDownload}`) ) {\n      // We're choosing to avoid removing the event listener in case removal\n      // would prevent downloading other files. The listener should get\n      // destroyed when the page closes anyway.\n\n      // Watch event on download folder or file\n      await fs.watchFile( scope.paths.scenario, function (curr, prev) {\n        // If current size eq to size from response then close\n        if (parseInt(curr.size) === parseInt(response.headers()['content-length'])) {\n          // Lets the related function in `scope` know that the download\n          // is done so that the next step can start.\n          scope.downloadComplete = true;\n          this.close();\n          return true;\n        }\n      });  // ends fs.watchFile\n\n      return false;\n    }  // ends if this is the file the developer expected\n  });  // ends page.on 'response'\n\n  // TODO: Wrap everything in this step in this timeout? Or is this Step's timeout different?\n  // Wait for navigation\n  let custom_afterStep_timeout = new Promise(async ( resolve, reject ) => {\n    let page_timeout = setTimeout(function() { reject(`\\`afterStep()\\` took too long.`); }, scope.timeout);\n    // self-invoke an anonymous async function so we don't have to\n    // abstract the details of resolving and rejecting.\n    (async function() {\n      // I've seen stuff take an extra moment or two. Shame to have it everywhere\n      try { await scope.afterStep(scope, {waitForTimeout: 200}); resolve(); }\n      catch ( err ) { reject( err ); }\n      // prevent temporary hang at end of tests\n      finally { clearTimeout( page_timeout ); }\n    })();\n  });  // ends custom_afterStep_timeout\n  await custom_afterStep_timeout;\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "I? ?gets? to ?.*?(\".*\").*?with.*?(?:this data:)?",
+      "lines": [
+        351,
+        484
+      ],
+      "source": "When(/I? ?gets? to ?.*?(\".*\").*?with.*?(?:this data:)?/i, {timeout: -1}, async (target_ids, raw_var_data) => {\n  /* NO CUCUMBER TIMEOUT. Must handle timeout ourselves:\n  * https://github.com/cucumber/cucumber-js/blob/master/docs/support_files/timeouts.md#disable-timeouts\n  * Iterate in here to keep timeout reasonable */\n\n  // Note: Why do we not just stop when we've used all the vars in the table or\n  // reach the last var? Vars are not required to be given in sequence and pages that\n  // have non-button fields often don't have a var assigned to the 'continue' button.\n  // It is optional for the table to use all the vars and some vars may be used\n  // multiple times.\n  // Alternative: require vars even for 'continue' pages. Then in loop require at least one var\n  // to be found on a page before hitting 'continue'. That requires detecting navigation because\n  // pages with fields will not have a var for the continue button, so there will\n  // still have to be some automatic continuing.\n  // It also seems harsh, but more reliable.\n  // Ask developers what they'd like.\n\n  let ids_as_list = Array.from(\n    target_ids.matchAll( INCLUDING_QUOTES_REGEX ),\n    ( match ) => { return match[ 1 ]; }\n  );\n  let sanitized_ids = ids_as_list.map(( risky_id ) => {\n    return scope.to_docassemble_sanitized_id( risky_id );\n  });\n\n  let supported_table = await scope.normalizeTable( scope, { raw_var_data });\n\n  let id = await scope.get_page_id( scope );\n  let id_matches = id && sanitized_ids.includes( id );\n  // Until we reach the target page, hit an error, or time out (take too long)\n  while ( !id_matches ) {\n    let custom_timeout = new Promise(function( resolve, reject ) {\n\n      // Set up the timeout that avoids infinite loops\n      let on_page_timeout = async function() {\n\n        let non_reload_report_msg = `The target id or ids were ${ target_ids }, but it took `\n        + `too long to try to reach a valid id (over ${ scope.timeout/1000/60 } min). The `\n        + `test got stuck on \"${ id }\".`\n        let error = non_reload_report_msg;\n        await scope.handle_page_timeout_error( scope, { non_reload_report_data: {\n          code: `ALK0060`,\n          message: non_reload_report_msg,\n        }, error });\n      };  // Ends on_page_timeout()\n      let page_timeout_id = setTimeout(on_page_timeout, scope.timeout);\n\n      // self-invoke an anonymous async function so we don't have to\n      // abstract the details of resolving and rejecting.\n      // If we need to call recursively, signature function might look like:\n      // func( scope, { resolve, reject, supported_table, page_timeout_id })\n      // Maybe list of timeout and/or interval ids in state that can all be cleared at once?\n      (async function() {\n        try {\n          let id = await scope.get_page_id( scope );\n\n          // THIS FUNCTION ACTUALLY MATTERS\n          // Add special rows. Basically, do weirder things.\n          // TODO: Remove from_story_table - no longer needed if only called from in here\n          let ensured_var_data = await scope.ensureSpecialRows( scope, {\n            var_data: supported_table,\n            from_story_table: true,\n          });\n\n          log.debug({ code: `ALK0061`, context: `table`, },\n            `Rows, including special rows:`, ensured_var_data\n          );\n\n          // THIS FUNCTION ACTUALLY MATTERS\n          // Some errors happen in there to be closer to the relevant code. We'd have to try/catch anyway.\n          let error = await scope.setFields(scope, { var_data: ensured_var_data, id, ensure_navigation: true });\n\n          // Discuss: use Log class to throw this error?\n          if ( error.was_found ) { await scope.throwPageError( scope, { id: id }); }\n          resolve();\n        } catch ( err ) {\n          let err_msg = `ALKiln ran into an error when it tried to answer fields on the page with the question id \"${ id }\". The text above might have more information.`\n          reports.addToReport( scope, { type: `error`, code: `ALK0062`, value: err_msg });\n          // Throw error instead?\n          reject( err );\n        } finally {\n          clearTimeout( page_timeout_id );  // prevent temporary hang at end of tests\n        }\n      })();\n    });  // ends custom_timeout for setFields\n\n    await custom_timeout;\n\n    // Prep for next loop\n    id = await scope.get_page_id( scope );\n    id_matches = id && sanitized_ids.includes( id );\n\n  }  // ends while !id_matches\n  // Can anything unsatisfactory get through here?\n\n  // Add report strings from supported table, not an altered one\n  for ( let row of supported_table ) {\n    row.report_str = `${ reports.convertToOriginalStoryTableRow(scope, { row_data: row }) }`;\n  }\n  // Sort into alphabetical order, as is recommended for writing story tables\n  let sorted_rows = supported_table.sort( function ( row1, row2 ) {\n    if( row1.report_str < row2.report_str ) { return -1; }\n    if( row1.report_str > row2.report_str ) { return 1; }\n    return 0;\n  });\n\n  // Add full used table to report so it can be copied if needed.\n  // TODO: Should we/How do we get this in the final scenario report instead of here?\n  reports.addToReport( scope, { type: `note info`, code: `ALK0063`, value: `\\n${ ' '.repeat(2) }Rows that got set:` });\n  reports.addToReport( scope, { type: `step info`, code: `ALK0064`, value: `${ ' '.repeat(4) }And I get to any of the question ids ${ target_ids } with this data:` });\n  reports.addToReport(scope, { type: `row info`, code: `ALK0065`, value: `${ ' '.repeat(6) }| var | value | trigger |`, });\n  let at_least_one_row_was_NOT_used = false;\n  for ( let row of sorted_rows ) {\n    if ( row.times_used > 0 ) {\n      reports.addToReport(scope, { type: `row info`, code: `ALK0066`, value: row.report_str, });\n    } else {\n      at_least_one_row_was_NOT_used = true;\n    }\n  }\n\n  // Add unused rows if needed\n  if ( at_least_one_row_was_NOT_used ) {\n    reports.addToReport( scope, { type: `note info`, code: `ALK0067`, value: `${ ' '.repeat(2) }Unused rows:` });\n    for ( let row of sorted_rows ) {\n      if ( row.times_used === 0 ) {\n        reports.addToReport(scope, { type: `row info`, code: `ALK0068`, value: row.report_str, });\n      }\n    }\n  } else {\n    reports.addToReport(scope, { type: `note info`, code: `ALK0069`, value: `${ ' '.repeat(2) }All rows were used` });\n  }\n\n  reports.addToReport(scope, { type: `plain`, value: `` });\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "(?:the )?text(?: in)?(?: for)?(?: the)?(?: JSON)?(?: var)?(?:iable)?(?: )?\"([^\"]+)\" should be",
+      "lines": [
+        724,
+        771
+      ],
+      "source": "Then(/(?:the )?text(?: in)?(?: for)?(?: the)?(?: JSON)?(?: var)?(?:iable)?(?: )?\"([^\"]+)\" should be/i, async (var_name, expected_value) => {\n  /** Check that the text string of the page's JSON var value matches\n   *    the given text string. Does not currently accept nested values\n   *    like \"foo.bar\". The word \"text\" is required.\n   *\n   * The format for this step is something like this:\n   * ```\n   * Then the text in the JSON variable \"var_name\" should be\n   * \"\"\"\n   * A single or\n   * multiline string\n   * \"\"\"\n   * ```\n   * \n   * Note: ALKiln removes `\\r` from both the expected and actual values.\n   *\n   * Sentence combinations that will work:\n   * the text in the JSON variable \"variable_with_text_value\" should be\n   * the text in the JSON var \"variable_with_text_value\" should be\n   * the text for \"variable_with_text_value\" should be\n   * text \"variable_with_text_value\" should be\n   * */\n\n  // Get JSON variable value\n  let { json_path, json } = await scope.savePageJSONData( scope );\n\n  // docassemble (at least sometimes) makes new lines with `\\r\\n`\n  let actual_value = json.variables[ var_name ];\n  actual_value = actual_value.replace(/\\r/, ``);\n  // Normalize `expected_value` as well for backwards compatibility in case any\n  //     authors are already compensating for docassemble\n  expected_value = expected_value.replace(/\\r/, ``);\n\n  // Add warning to report if value is not as expected\n  if ( actual_value !== expected_value ) {\n    reports.addToReport( scope, {\n      type: `error`,\n      code: `ALK0083`,\n      value: `The variable \"${ var_name }\" was different from the expected `\n        + `value on the \"${ scope.page_id }\" screen.`\n        + `The expected values was\\n` + expected_value\n        + `\\nwhile the actual value was\\n` + actual_value\n    });\n  }\n\n  expect( actual_value ).to.equal( expected_value );\n\n});"
+    }
+  ],
+  "removed": [
+    {
+      "file": "lib/scope.js",
+      "kind": "member",
+      "name": "savePageJSONData",
+      "qualname": "savePageJSONData",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding '(?:the )?text(?: in)?(?: for)?(?: the)?(?: JSON)?(?: var)?(?:iable)?(?: )?\"([^\"]+)\" should be' (lib/steps.js:724)"
+      ],
+      "lines": [
+        159,
+        172
+      ],
+      "source": "savePageJSONData: async function( scope ) {\n    /** Save the JSON variables of the current page to a json file.\n    *\n    * @returns {Object} info Info about the result.\n    * @returns {string} info.filename The name of the file that was saved.\n    * @returns {Object} info.json The variables object.\n    */\n    let json_path = await scope.getJSONFilename( scope );\n    // Get the data\n    let json = await scope.getPageJSON( scope );\n    // Save the data\n    fs.writeFileSync( json_path, JSON.stringify( json, null, 2 ));\n    return { json_path, json };\n  },"
+    },
+    {
+      "file": "lib/scope.js",
+      "kind": "member",
+      "name": "getPageJSON",
+      "qualname": "getPageJSON",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed member savePageJSONData (lib/scope.js)"
+      ],
+      "lines": [
+        1083,
+        1088
+      ],
+      "source": "getPageJSON: async function ( scope ) {\n    /* Get the JSON data of the current page. */\n    return await scope.page.evaluate(async function ( elem ) {\n      return await get_interview_variables();\n    });\n  },"
+    },
+    {
+      "file": "lib/scope.js",
+      "kind": "member",
+      "name": "get_page_id",
+      "qualname": "get_page_id",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'I? ?gets? to ?.*?(\".*\").*?with.*?(?:this data:)?' (lib/steps.js:351)"
+      ],
+      "lines": [
+        2172,
+        2189
+      ],
+      "source": "get_page_id: async function ( scope ) {\n    /** Return the current page's docassemble `question` block ID or `null`\n     *\n     * Note: The ID is already sanitized by docassemble.\n     *\n     * @param {object} scope - Tests state object\n     * @param {object} scope.page - puppeteerjs page object\n     *\n     * @returns {null | string}\n     * */\n    let question_id_match = await scope.page.$eval(`body`, function (elem) {\n      return elem.className.match(/question-([^ ]+)/);\n    });\n    if ( question_id_match !== null ) {\n      return question_id_match[ 1 ];\n    }\n    return null;\n  },"
+    },
+    {
+      "file": "lib/scope.js",
+      "kind": "member",
+      "name": "to_docassemble_sanitized_id",
+      "qualname": "to_docassemble_sanitized_id",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'I? ?gets? to ?.*?(\".*\").*?with.*?(?:this data:)?' (lib/steps.js:351)"
+      ],
+      "lines": [
+        2191,
+        2202
+      ],
+      "source": "to_docassemble_sanitized_id: function ( risky_id ) {\n    /** Return a version of `risky_id` that's sanitized the same way docassemble\n     *    sanitizes its IDs to turn them into HTML class names in python:\n     *      re.sub(r'[^A-Za-z0-9]+', '-', interview_status.question.id.lower())\n     *    (reference needed)\n     *\n     * @param {string} risky_id - The un-sanitized id\n     *\n     * @returns {string} - Sanitized id\n     * */\n    return risky_id.toLowerCase().replace(/[^A-Za-z0-9]+/g, '-');\n  },"
+    },
+    {
+      "file": "lib/scope.js",
+      "kind": "member",
+      "name": "ensureSpecialRows",
+      "qualname": "ensureSpecialRows",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'I? ?gets? to ?.*?(\".*\").*?with.*?(?:this data:)?' (lib/steps.js:351)"
+      ],
+      "lines": [
+        2445,
+        2566
+      ],
+      "source": "ensureSpecialRows: async function ( scope, { var_data, from_story_table=true }) {\n    /* Given a list of variable data objects, add more objects or mutate\n    *    row objects under special circumstances:\n    * - `.target_number` will create `.there_are_any` and `.there_is_another` rows.\n    *    If they're unused in the end, that's fine.\n    * - `.there_is_another` with a value of True in a Story Table is invalid and\n    *    will be neutralized.\n    * \n    * To learn the bigger picture, see \"docs/story_tables.md\"\n    */\n    let enhanced_var_data = [...var_data];\n    for ( let var_datum of var_data ) {\n\n      if ( from_story_table && var_datum.var.match( /\\.target_number$/ )) {\n\n        // This is a row created by us, not by the user\n        let artificial = true;\n\n        // Add `.there_are_any` value depending on `.target_number` value.\n        // If the dev has also created a `.there_are_any` row, that will come\n        // first in the table and will be overriden by this later artificial row.\n        // TODO: Document this for devs as this behavior might confuse folks\n        // who accidentally include both and have conflicting values\n        // for each of them.\n        let var_name_any = var_datum.var.replace( /\\.target_number$/, `.there_are_any` );\n\n        let there_are_any = {\n          artificial,\n          // For now this is very nested. We may flatten in the future.\n          ...var_datum,\n          // `source` is acting as the accumulator of the row use here\n          source: var_datum,\n          var: var_name_any,\n          // devs are supposed to use the right `trigger` name, but they might not.\n          // Of course, this too might be the wrong trigger name, but there's no way to\n          // know that and it's unlikely.\n          // TODO: Make sure this is documented.\n          trigger: var_datum.trigger.replace( /\\.target_number$/, `.there_are_any` ),\n          used_for: {},\n        };\n        there_are_any.used_for[ var_name_any ] = 0;\n\n        // This creation function is run at the beginning of every page.\n        // If this is the first page and the `target_number` source row\n        // has just been created, it won't have this sub-accumulator yet,\n        // so create them. Otherwise, don't override its current value.\n        if ( var_datum.used_for[ var_name_any ] === undefined ) {\n          var_datum.used_for[ var_name_any ] = 0;\n        }\n\n        // If `target_number` is 0, there are none of this item\n        if ( parseInt(var_datum.value) <= 0 ) {\n          there_are_any.value = `False`;\n        // Otherwise, there's at least one item\n        } else if ( parseInt(var_datum.value) > 0 ) {\n          there_are_any.value = `True`;\n        }\n\n        // Now both `.target_number` and `.there_are_any` rows exist if needed\n        enhanced_var_data.push( there_are_any );\n\n        // Add `.there_is_another` value depending on `.target_number` value.\n        // If the dev has also created a `.there_is_another` row, that will come\n        // first in the table and will be overriden by this later artificial row.\n        // The dev will still get a warning at the start of each page that they've\n        // included an invalid `.there_is_another` with a value of `True`.\n        // This row might not be needed if `.target_number` is 0, but for now that\n        // seems like it would add more logic to read.\n        let var_name_another = var_datum.var.replace( /\\.target_number$/, `.there_is_another` );\n\n        let there_is_another = {\n          artificial,  \n          ...var_datum,\n          // `source` is acting as the accumulator of the row use here\n          source: var_datum,\n          var: var_name_another,\n          // devs are supposed to use the right `trigger` name, but they might not.\n          // Of course, this too might be the wrong trigger name, but there's no way to\n          // know that and it's unlikely.\n          trigger: var_datum.trigger.replace( /\\.target_number$/, `.there_is_another` ),\n          used_for: {},\n        };\n        there_are_any.used_for[ var_name_another ] = 0;\n\n        // This creation function is run at the beginning of every\n        // page. If this is the first page and the `target_number`\n        // source row has just been created, it won't have these\n        // sub-accumulators yet, so create them.\n        // Otherwise, don't override their current values.\n        if ( var_datum.used_for[ var_name_another ] === undefined ) {\n          var_datum.used_for[ var_name_another ] = 0;\n        }\n\n        // Use those accumulators to get `True` or `False` for `there_is_another`\n        there_is_another.value = await scope.getThereIsAnotherValue(\n          scope,\n          { row: there_is_another, from_story_table }\n        );\n\n        // Now both `.target_number` and `.there_is_another` rows exist if needed\n        enhanced_var_data.push( there_is_another );\n\n      // Neutralize a `.there_is_another` row in a story table\n      } else if ( from_story_table && var_datum.var.match( /\\.there_is_another$/ ) && var_datum.value !== `False`) {\n        var_datum.invalid = true;\n        // Removing the row will just cause a different error that will take longer to fail and\n        // probably add a confusing message to the report, so mutating seems, sadly, more useful.\n        var_datum.value = `False`;  // The original value is still preserved\n        // Warn the developer not to use `.there_is_another`.\n        reports.addToReport( scope, {\n          type: `warning`,\n          code: `ALK0142`,\n          value: 'The attribute `.there_is_another` is invalid in story table tests. Replace it with '\n            + '`.target_number` in your `var` and `trigger` columns. Set the `value` to the number of items in '\n            + `that list. This test will now set this row's \\`value\\` to \\`False\\`. See `\n            + `https://suffolklitlab.github.io/docassemble-AssemblyLine-documentation/docs/alkiln/writing/#there_is_another. `\n            + `The row data is\\n${ JSON.stringify( var_datum.original )}` });\n      }  // ends if it's a `target_number` row\n    }  // ends for each row\n\n    return enhanced_var_data;\n  },"
+    },
+    {
+      "file": "lib/scope.js",
+      "kind": "member",
+      "name": "getThereIsAnotherValue",
+      "qualname": "getThereIsAnotherValue",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed member ensureSpecialRows (lib/scope.js)"
+      ],
+      "lines": [
+        2568,
+        2618
+      ],
+      "source": "getThereIsAnotherValue: async function ( scope, { row, from_story_table=true }) {\n    /* Given story row-like data as well as whether this is from a table row,\n    * return the best guess as to a safe value to set for this round. Give\n    * the developer a warning if it's an inappropriate value. Avoid mutation.\n    * \n    * Right now this argument should always be a `.target_number` number row from\n    *    Story Tables.\n    * \n    * To learn the bigger picture, see the docs folder for info about Story Tables.\n    */\n    let value = row.source.value.toLowerCase();\n    let val_to_print = printable_var_value(row); \n    let desired_num = parseInt( value );\n    \n    // Step stuff. Take into account a lot of possible values\n    if ( value.match( /(false|no|unchecked|uncheck|deselected|deselect)/i )) {\n      // Should this also contain a warning if this is trying to set `target_number`?\n      return `False`;\n\n    } else if ( value.match( /(true|yes|checked|check|selected|select)/i )) {\n      if ( from_story_table && !row.artificial ) {\n        if ( row.var.match( /\\.there_is_another$/ ) ) {\n          reports.addToReport( scope, { type: `warning`, code: `ALK0143`, value: `The attribute \\`.there_is_another\\` is invalid in story table tests. Replace it with \\`.target_number\\` in your \\`var\\` column. Set the \\`value\\` to the number of items in that list. This test will now set this row's \\`value\\` to \\`False\\`. See https://suffolklitlab.github.io/docassemble-AssemblyLine-documentation/docs/alkiln/writing/#there_is_another. The row data is\\n${ JSON.stringify( row.original )}` });\n        } else {\n          // If `target_number` is set to True instead of a number\n          reports.addToReport( scope, { type: `warning`, code: `ALK0144`, value: `${ val_to_print } value is not a valid value for ${ row.var } here. This test will default to \\`False\\` to avoid problems.` });\n        }\n        return `False`;\n      } else { return `True`; }\n    \n    } else if ( isNaN( desired_num )) {  // Story table loop will end\n      // I can't figure out how to trigger this warning, so maybe we're\n      // already handling everything we need to\n      reports.addToReport( scope, { type: `warning`, code: `ALK0145`, value: `${ val_to_print } value is not a valid value for ${ row.var } here. This test will default to \\`False\\` to avoid problems.` });\n      return `False`;\n\n\t    // Check that the number of elements in the list hits our desired number.\n      // The first time `.there_is_another` is used, it's always the second item\n      // the form is asking about (and so forth), so we have to add 1 to this check.\n\n      // Example behavior:\n      // For 3 items, press 'yes' on there_is_another 2 times because\n      // `.there_are_any` handles the first time.\n      // target_number: 3 \n      // used_for[ <var_name>.target_number ]: 0 -> `True`, 1 -> `True`, 2 -> `False`\n\t    } else if ( row.source && row.source.used_for[ row.var ] + 1 >= desired_num) {  // Story table loop will end\n      return `False`;\n    } else {\n      return `True`;\n    }  // ends act depending values\n  },"
+    },
+    {
+      "file": "lib/scope.js",
+      "kind": "member",
+      "name": "throwPageError",
+      "qualname": "throwPageError",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'I? ?gets? to ?.*?(\".*\").*?with.*?(?:this data:)?' (lib/steps.js:351)"
+      ],
+      "lines": [
+        2699,
+        2714
+      ],
+      "source": "throwPageError: async function ( scope, { error_handlers = {}, id = '' }) {\n    /* Throw a cucumber error with the error that appeared on the page. */\n    if ( error_handlers.system_error !== undefined ) {\n      let sys_err_message = `The test tried to continue to the next page after ${ id }, but there was a system error. Check the picture of this page.`\n      reports.addToReport(scope, { type: `error`, code: `ALK0147`, value: sys_err_message });\n      expect( was_system_error, sys_err_message ).to.be.false;\n\n    } else {\n      // If it wasn't a system error, it was a user error\n      let user_err_message = `The test tried to continue to the next page after ${ id }, but the user got an error. Check the picture of this page.`\n      reports.addToReport(scope, { type: `error`, code: `ALK0148`, value: user_err_message });\n      expect( true, user_err_message ).to.be.false;\n    }\n\n    return scope;\n  },"
+    },
+    {
+      "file": "lib/steps.js",
+      "kind": "constant",
+      "name": "INCLUDING_QUOTES_REGEX",
+      "qualname": "INCLUDING_QUOTES_REGEX",
+      "why": "used only by held bindings",
+      "referenced_from": [
+        "held binding 'I? ?gets? to ?.*?(\".*\").*?with.*?(?:this data:)?' (lib/steps.js:351)"
+      ],
+      "lines": [
+        350,
+        350
+      ],
+      "source": "const INCLUDING_QUOTES_REGEX = /\"([^\"]*)\"/g;"
+    },
+    {
+      "file": "lib/scope.js",
+      "kind": "member",
+      "name": "getJSONFilename",
+      "qualname": "getJSONFilename",
+      "why": "used only by held bindings and removed code",
+      "referenced_from": [
+        "removed member savePageJSONData (lib/scope.js)"
+      ],
+      "lines": [
+        151,
+        157
+      ],
+      "source": "getJSONFilename: async function( scope ) {\n    // Get a unique path for a json file\n    let { id } = await scope.examinePageID( scope, 'none to match' );\n    let short_id = `${ id }`.substring(0, 20);\n    let json_path = path.join( scope.paths.scenario, `json_for-${ short_id }-${ Date.now() }.json` );\n    return json_path;\n  },"
+    }
+  ],
+  "kept_notes": [],
+  "edited_files": [
+    "lib/scope.js",
+    "lib/steps.js"
+  ],
+  "deleted_files": [],
+  "unused_imports_removed": {},
+  "feature_file_edited": "docassemble/ALKilnTests/data/sources/observation_steps.feature",
+  "original_steps_still_bound_in_view": [],
+  "view_compile_notes": []
+}

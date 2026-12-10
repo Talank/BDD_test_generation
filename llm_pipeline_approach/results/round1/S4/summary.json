@@ -1,0 +1,44 @@
+{
+  "subject": "S4",
+  "project": "fastify-boilerplate",
+  "scenario": "I can delete a user",
+  "scenario_changed": true,
+  "smelly": {
+    "generations": 3,
+    "match": "0/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.8889,
+    "embedding_cosine": 0.8853,
+    "passed": [
+      "4/4",
+      "4/4",
+      "4/4"
+    ],
+    "mutants_killed": [
+      "26/30",
+      "26/30",
+      "26/30 +1"
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "3/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.8875,
+    "embedding_cosine": 0.8755,
+    "passed": [
+      "4/4",
+      "4/4",
+      "4/4"
+    ],
+    "mutants_killed": [
+      "30/30",
+      "30/30",
+      "30/30"
+    ]
+  },
+  "identified_smells": [
+    "Hidden Assertion",
+    "Misplaced Action"
+  ]
+}

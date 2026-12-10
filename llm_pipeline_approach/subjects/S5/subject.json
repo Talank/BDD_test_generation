@@ -1,0 +1,47 @@
+{
+  "id": "S5",
+  "repo_url": "https://github.com/Talank/cucumber-js-tsflow.git",
+  "sha": "7034387993150b3a8848fcfc41375b7d19180be0",
+  "feature_file": "cucumber-tsflow-specs/features/hooks.feature",
+  "scenario": "Binding named hooks",
+  "app_dir": "cucumber-tsflow/src",
+  "manual_smells": "Unstated Assertion",
+  "project": "cucumber-js-tsflow",
+  "repo": "repos/cucumber-js-tsflow",
+  "ext": ".ts",
+  "target": "cucumber-tsflow-specs/src/step_definitions/generated.steps.ts",
+  "feature_dir": "cucumber-tsflow-specs/features",
+  "runnable": true,
+  "steps": [
+    {
+      "step": "Given a file named \"features/a.feature\" with:",
+      "file": "cucumber-tsflow-specs/src/step_definitions/file_steps.ts",
+      "pattern": "a file named {string} with:"
+    },
+    {
+      "step": "And a file named \"step_definitions/steps.ts\" with:",
+      "file": "cucumber-tsflow-specs/src/step_definitions/file_steps.ts",
+      "pattern": "a file named {string} with:"
+    },
+    {
+      "step": "When I run cucumber-js",
+      "file": "cucumber-tsflow-specs/src/step_definitions/cucumber_steps.ts",
+      "pattern": "I run cucumber-js"
+    },
+    {
+      "step": "Then it passes",
+      "file": "cucumber-tsflow-specs/src/step_definitions/cucumber_steps.ts",
+      "pattern": "it passes"
+    },
+    {
+      "step": "And the hook \"setup environment\" was executed on scenario \"example\"",
+      "file": "cucumber-tsflow-specs/src/step_definitions/scenario_steps.ts",
+      "pattern": "the hook {string} was executed on scenario {string}"
+    },
+    {
+      "step": "And the hook \"tear down environment\" was executed on scenario \"example\"",
+      "file": "cucumber-tsflow-specs/src/step_definitions/scenario_steps.ts",
+      "pattern": "the hook {string} was executed on scenario {string}"
+    }
+  ]
+}

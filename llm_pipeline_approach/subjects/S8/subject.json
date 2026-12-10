@@ -1,0 +1,112 @@
+{
+  "id": "S8",
+  "repo_url": "https://github.com/SuffolkLITLab/ALKiln.git",
+  "sha": "5b91c19a64cacb9221431b46e3b8abcf2ae822e9",
+  "feature_file": "docassemble/ALKilnTests/data/sources/observation_steps.feature",
+  "scenario": "I compare different PDFs",
+  "app_dir": "",
+  "manual_smells": "Unverified Action; Misplaced Action; Misplaced Verification",
+  "project": "ALKiln",
+  "repo": "repos/ALKiln",
+  "ext": ".js",
+  "target": "lib/generated.steps.js",
+  "feature_dir": "docassemble/ALKilnTests/data/sources",
+  "runnable": false,
+  "steps": [
+    {
+      "step": "Given the final Scenario status should be \"failed\"",
+      "file": "lib/steps.js",
+      "pattern": "the final Scenario status should be \"([^\"]+)\""
+    },
+    {
+      "step": "And the Scenario report should include:",
+      "file": "lib/steps.js",
+      "pattern": "the Scenario report should include"
+    },
+    {
+      "step": "And the Scenario report should include:",
+      "file": "lib/steps.js",
+      "pattern": "the Scenario report should include"
+    },
+    {
+      "step": "And the Scenario report should include:",
+      "file": "lib/steps.js",
+      "pattern": "the Scenario report should include"
+    },
+    {
+      "step": "And the Scenario report should include:",
+      "file": "lib/steps.js",
+      "pattern": "the Scenario report should include"
+    },
+    {
+      "step": "Given I start the interview at \"test_pdf\"",
+      "file": "lib/steps.js",
+      "pattern": "I start the interview at \"([^\"]+)\""
+    },
+    {
+      "step": "Then the question id should be \"proxy vars\"",
+      "file": "lib/steps.js",
+      "pattern": "the (?:question|page|screen) id should be \"([^\"]+)\""
+    },
+    {
+      "step": "When I set the var \"x[i].name.first\" to \"Proxyname1 diff\"",
+      "file": "lib/steps.js",
+      "pattern": "I set the var(?:iable)? \"([^\"]+)\" to \"([^\"]+)\""
+    },
+    {
+      "step": "And I tap to continue",
+      "file": "lib/steps.js",
+      "pattern": "I tap to continue"
+    },
+    {
+      "step": "Then I sign",
+      "file": "lib/steps.js",
+      "pattern": "^I sign$"
+    },
+    {
+      "step": "And I tap to continue",
+      "file": "lib/steps.js",
+      "pattern": "I tap to continue"
+    },
+    {
+      "step": "When I set the var \"x[i].name.first\" to \"Proxyname2 diff\"",
+      "file": "lib/steps.js",
+      "pattern": "I set the var(?:iable)? \"([^\"]+)\" to \"([^\"]+)\""
+    },
+    {
+      "step": "And I tap to continue",
+      "file": "lib/steps.js",
+      "pattern": "I tap to continue"
+    },
+    {
+      "step": "Then I sign",
+      "file": "lib/steps.js",
+      "pattern": "^I sign$"
+    },
+    {
+      "step": "And I tap to continue",
+      "file": "lib/steps.js",
+      "pattern": "I tap to continue"
+    },
+    {
+      "step": "Then the question id should be \"2_signature download\"",
+      "file": "lib/steps.js",
+      "pattern": "the (?:question|page|screen) id should be \"([^\"]+)\""
+    },
+    {
+      "step": "When I download \"2_signatu\"",
+      "file": "lib/steps.js",
+      "pattern": "I download \"([^\"]+)\"$"
+    },
+    {
+      "step": "And I expect the baseline PDF \"DOES_NOT_EXIST.pdf\" and the new PDF \"2_signature.pdf\" to be the same",
+      "file": "lib/steps.js",
+      "pattern": "I expect the baseline PDF \"([^\"]+)\" and the new PDF \"([^\"]+)\" to be the same"
+    },
+    {
+      "step": "And I expect the baseline PDF \"linear_2_signature-Baseline.pdf\" and the new PDF \"2_signature.pdf\" to be the same",
+      "file": "lib/steps.js",
+      "pattern": "I expect the baseline PDF \"([^\"]+)\" and the new PDF \"([^\"]+)\" to be the same"
+    }
+  ]
+}

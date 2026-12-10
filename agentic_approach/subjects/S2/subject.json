@@ -1,0 +1,37 @@
+{
+  "id": "S2",
+  "repo_url": "https://github.com/Talank/fastify-boilerplate.git",
+  "sha": "da45add02ecdee3c71d89b00ee082f103a4c18d2",
+  "feature_file": "tests/user/create-user/create-user.feature",
+  "scenario": "I can create a user",
+  "app_dir": "src",
+  "manual_smells": "Ambiguous Test",
+  "project": "fastify-boilerplate",
+  "repo": "repos/fastify-boilerplate",
+  "ext": ".ts",
+  "target": "tests/user/generated.steps.ts",
+  "feature_dir": "tests/user/create-user",
+  "runnable": true,
+  "steps": [
+    {
+      "step": "Given user profile data",
+      "file": "tests/user/user.steps.ts",
+      "pattern": "^user profile data$"
+    },
+    {
+      "step": "When I send a request to create a user",
+      "file": "tests/user/user.steps.ts",
+      "pattern": "I send a request to create a user"
+    },
+    {
+      "step": "Then I receive my user ID",
+      "file": "tests/user/user.steps.ts",
+      "pattern": "I receive my user ID"
+    },
+    {
+      "step": "And I can see my user in a list of all users",
+      "file": "tests/user/user.steps.ts",
+      "pattern": "I can see my user in a list of all users"
+    }
+  ]
+}

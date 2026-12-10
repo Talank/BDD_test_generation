@@ -1,0 +1,4 @@
+- When('the user enters the registration details {string}, {string}, {string}, {string}, {string}, {string}, {string}',
++ When('the user enters the registration details {string}, {string}, {string}, {string}, {string}, {string}, {string} with a random 5-digit number substituted into the email, agrees to the privacy policy and clicks continue',
+- Then('user should see a message {string}', async function (message) {
++ Then('user should see a title message {string}', async function (message) {

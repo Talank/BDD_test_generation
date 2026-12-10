@@ -1,0 +1,12 @@
+[
+  {
+    "step": "the user enters the registration details \"<firstName>\", \"<lastName>\", \"<email>\", \"<telephone>\", \"<password>\", \"<confirmPassword>\", \"<subscribe>\"",
+    "smell": "Hidden Action",
+    "evidence": "After entering the details, the step definition also calls agreePrivacyPolicy() and clickContinueButton() to submit the form, and the next step's check for \"Your Account Has Been Created!\" depends on that submission, but the step text only says the details are entered."
+  },
+  {
+    "step": "user logs out of application",
+    "smell": "Misplaced Action",
+    "evidence": "This step is written as a Then, but its step definition only performs an action, calling CommonPage.logout(), and checks nothing."
+  }
+]

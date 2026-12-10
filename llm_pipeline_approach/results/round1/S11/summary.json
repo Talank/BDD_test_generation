@@ -1,0 +1,40 @@
+{
+  "subject": "S11",
+  "project": "teswiz",
+  "scenario": "Verify we are able to update and delete a new post",
+  "scenario_changed": true,
+  "smelly": {
+    "generations": 3,
+    "match": "3/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.9604,
+    "embedding_cosine": 0.9543,
+    "passed": [
+      "5/5",
+      "5/5",
+      "5/5"
+    ],
+    "mutants_killed": [
+      "10/10",
+      "10/10",
+      "10/10"
+    ]
+  },
+  "fixed": {
+    "generations": 3,
+    "match": "3/3",
+    "coverage_jaccard": 1.0,
+    "lexical_cosine": 0.9741,
+    "embedding_cosine": 0.9692,
+    "passed": [
+      "5/5",
+      "5/5",
+      "5/5"
+    ],
+    "mutants_killed": [
+      "10/10",
+      "10/10",
+      "10/10"
+    ]
+  }
+}

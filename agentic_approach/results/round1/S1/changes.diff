@@ -1,0 +1,2 @@
+- When('the user enters the registration details {string}, {string}, {string}, {string}, {string}, {string}, {string}',
++ When('the user enters the registration details {string}, {string}, {string}, {string}, {string}, {string}, {string}, agrees to the privacy policy and submits the form',

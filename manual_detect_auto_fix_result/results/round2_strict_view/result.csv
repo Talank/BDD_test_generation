@@ -1,0 +1,6 @@
+id,project,scenario_title,manual_smells,test_runs_here,g1_smelly_generation_matches,g1_fix_only_fixed_generation_matches,g1_fix_only_outcome,g1_fix_only_proved
+S1,playwright-cucumber-sample,register a new user,Hidden Action,no,no,no,neither matches,no
+S2,fastify-boilerplate,I can create a user,Ambiguous Test,yes,no,yes,proved,yes
+S3,fastify-boilerplate,I try to create a user with invalid data,Ambiguous Test,yes,no,yes,proved,yes
+S4,fastify-boilerplate,I can delete a user,Misplaced Verification; Hidden Assertion,yes,no,yes,proved,yes
+S5,cucumber-js-tsflow,Binding named hooks,Unstated Assertion,yes,no,no,neither matches,no

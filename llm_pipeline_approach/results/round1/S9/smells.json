@@ -1,0 +1,7 @@
+[
+  {
+    "step": "I send GET request for crypto <symbol>",
+    "smell": "Misplaced Action",
+    "evidence": "The scenario has no When step, and the action under test (calling CryptoAPIBL().getDataUsingCryptoSymbol(symbol) to fetch the crypto data whose price change is then checked) is written as a Given."
+  }
+]

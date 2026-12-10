@@ -1,0 +1,12 @@
+[
+  {
+    "step": "And the hook \"setup environment\" was executed on scenario \"example\"",
+    "smell": "Unstated Assertion",
+    "evidence": "checkNamedHookExecution asserts executions.length === 1, i.e. the hook ran exactly once on the scenario; the step text only says the hook 'was executed', hiding the exact-count check."
+  },
+  {
+    "step": "And the hook \"tear down environment\" was executed on scenario \"example\"",
+    "smell": "Unstated Assertion",
+    "evidence": "Same step definition (checkNamedHookExecution) asserts executions.length === 1; the text does not state that the hook must run exactly once."
+  }
+]

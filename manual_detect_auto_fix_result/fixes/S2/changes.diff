@@ -1,0 +1,4 @@
+- Then('I receive my user ID', function (this: ICustomWorld) {
++ Then('I receive my user ID as a string', function (this: ICustomWorld) {
+- Then('I can see my user in a list of all users', async function (this: ICustomWorld) {
++ Then('I can see my user ID in the first page of the paginated list of all users', async function (this: ICustomWorld) {

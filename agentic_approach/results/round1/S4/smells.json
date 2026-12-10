@@ -1,0 +1,12 @@
+[
+  {
+    "step": "Given I send a request to delete my user",
+    "smell": "Misplaced Action",
+    "evidence": "Deleting the user is the action under test (the scenario's own steps have no When), but it is written as a Given precondition. Its step definition sends DELETE /api/v1/users/{id}, and the Then step checks the result of that request. Fixed by changing the keyword to When."
+  },
+  {
+    "step": "Given I send a request to delete my user",
+    "smell": "Hidden Assertion",
+    "evidence": "The step definition runs assert.strictEqual(response.statusCode, 204), so this setup/action step can fail the test, but the step text only says a request is sent. Fixed by rewording the step to 'I successfully send a request to delete my user' (step-definition string updated to match, body unchanged)."
+  }
+]

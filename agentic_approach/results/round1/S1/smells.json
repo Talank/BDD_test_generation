@@ -1,0 +1,12 @@
+[
+  {
+    "step": "When the user enters the registration details \"<firstName>\", \"<lastName>\", \"<email>\", \"<telephone>\", \"<password>\", \"<confirmPassword>\", \"<subscribe>\"",
+    "smell": "Hidden Action",
+    "evidence": "The step text only says the details are entered, but the step definition also calls agreePrivacyPolicy() and clickContinueButton(), submitting the form. The next step, Then user should see a message \"Your Account Has Been Created!\", depends on that submission."
+  },
+  {
+    "step": "Then user logs out of application",
+    "smell": "Misplaced Action",
+    "evidence": "Logging out is an action (the step definition calls CommonPage.logout()), not a check, but it is written as a Then step. The following Then step verifies its effect (\"Account Logout\")."
+  }
+]

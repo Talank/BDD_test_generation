@@ -1,0 +1,103 @@
+{
+  "id": "S8",
+  "project": "ALKiln",
+  "repo": "repos/ALKiln",
+  "test_dirs": [
+    "lib",
+    "tests"
+  ],
+  "rule": "removed = test-code declarations referenced by held bindings or removed code and nowhere in the remaining code (name-based, transitive, fixpoint; imports/export-name lines are not uses; strings count as uses)",
+  "held_bindings": [
+    {
+      "file": "lib/steps.js",
+      "pattern": "the final Scenario status should be \"([^\"]+)\"",
+      "lines": [
+        1244,
+        1251
+      ],
+      "source": "Given(/the final Scenario status should be \"([^\"]+)\"/i, async ( expected_status ) => {\n  /** WARNING: If a Step will fail, this Step must come first.\n  * \n  * TODO: Status \"A\" ambiguous (internal)\n  *\n  * Prepare to test that the Scenario completes with the correct status. */\n  scope.expected_status = expected_status.toUpperCase();\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "the Scenario report should include",
+      "lines": [
+        1218,
+        1229
+      ],
+      "source": "Given(/the Scenario report should include/i, async ( report_text ) => {\n  /* WARNING: If a Step will fail, this Step must come first.\n  * \n  * Prepare to test that the report for a Scenario includes the given text.\n  * The actual test has to be done at the end of the Scenario as some text\n  * may be added to the report there. */\n  if ( !scope.expected_in_report ) {\n    scope.expected_in_report = [];\n  }\n  scope.expected_in_report.push( report_text );\n\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "I start the interview at \"([^\"]+)\"",
+      "lines": [
+        193,
+        273
+      ],
+      "source": "Given(/I start the interview at \"([^\"]+)\"/, {timeout: -1}, async (file_name) => {  // \u221a\n\n  // Load the right interview page\n  await scope.load( scope, file_name );\n\n  // The page timeout is set in here too in case someone set a custom timeout\n  // just before a page was loaded for the Scenario. Move this to just after page creation?\n  // The function itself won't really timeout here, so we don't need to wrap it in\n  // a custom timeout\n  await scope.page.setDefaultTimeout( scope.timeout );  // overrides outer default timeout\n\n  // TODO: Move this to the `download` Step and only do it once per scenario\n  // Allow developer to save download files\n  let custom_download_behavior_timeout = new Promise(async ( resolve, reject ) => {\n    let page_timeout = setTimeout(function() {reject( `\ud83e\udd15 ALK0057 ERROR: Took too long to set download behavior.` ); }, scope.timeout);\n    // self-invoke an anonymous async function so we don't have to\n    // abstract the details of resolving and rejecting.\n    (async function() {\n      // I've seen stuff take an extra moment or two. Shame to have it everywhere\n      try {\n        // Interview files should get downloaded to downloads folder\n        await scope.page._client().send('Page.setDownloadBehavior', {\n          behavior: 'allow',\n          downloadPath: path.resolve( scope.paths.scenario ),  // Save in root of this scenario\n        });\n        resolve();\n      } catch ( err ) { reject( err ); }\n      // prevent temporary hang at end of tests\n      finally { clearTimeout( page_timeout ); }\n    })();\n  });  // ends custom_download_behavior_timeout\n  await custom_download_behavior_timeout;\n\n  // ---- EVENT LISTENERS ----\n\n  // TODO: Wait for download to complete doesn't work. See notes in\n  // scope.js scope.detectDownloadComplete()\n\n  // ~Wait for possible download. From https://stackoverflow.com/a/51423688~\n  scope.page.on('response', async response => {\n    // Note: We can expect that only one file will be getting downloaded\n    // at any one time since each step completes synchronously\n    // If response has a file in it that matches the file we are downloading\n    // Sadly, 'content-disposition' isn't working. We're not sure what will.\n    if ( response.headers()['content-disposition'] && (response.headers()['content-disposition']).includes(`attachment;filename=${scope.toDownload}`) ) {\n      // We're choosing to avoid removing the event listener in case removal\n      // would prevent downloading other files. The listener should get\n      // destroyed when the page closes anyway.\n\n      // Watch event on download folder or file\n      await fs.watchFile( scope.paths.scenario, function (curr, prev) {\n        // If current size eq to size from response then close\n        if (parseInt(curr.size) === parseInt(response.headers()['content-length'])) {\n          // Lets the related function in `scope` know that the download\n          // is done so that the next step can start.\n          scope.downloadComplete = true;\n          this.close();\n          return true;\n        }\n      });  // ends fs.watchFile\n\n      return false;\n    }  // ends if this is the file the developer expected\n  });  // ends page.on 'response'\n\n  // TODO: Wrap everything in this step in this timeout? Or is this Step's timeout different?\n  // Wait for navigation\n  let custom_afterStep_timeout = new Promise(async ( resolve, reject ) => {\n    let page_timeout = setTimeout(function() { reject(`\\`afterStep()\\` took too long.`); }, scope.timeout);\n    // self-invoke an anonymous async function so we don't have to\n    // abstract the details of resolving and rejecting.\n    (async function() {\n      // I've seen stuff take an extra moment or two. Shame to have it everywhere\n      try { await scope.afterStep(scope, {waitForTimeout: 200}); resolve(); }\n      catch ( err ) { reject( err ); }\n      // prevent temporary hang at end of tests\n      finally { clearTimeout( page_timeout ); }\n    })();\n  });  // ends custom_afterStep_timeout\n  await custom_afterStep_timeout;\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "the (?:question|page|screen) id should be \"([^\"]+)\"",
+      "lines": [
+        526,
+        547
+      ],
+      "source": "Then(/the (?:question|page|screen) id should be \"([^\"]+)\"/i, { timeout: -1 }, async ( question_id ) => {\n  /* Looks for a sanitized version of the question id as it's written\n  *     in the .yml. docassemble's way */\n  let { question_has_id, id, id_matches } = await scope.examinePageID( scope, question_id );\n\n  // No question id exists\n  let no_id_msg = `Did not find any question id.`;\n  if ( !question_has_id ) {\n    reports.addToReport( scope, { type: `error`, code: `ALK0070`, value: no_id_msg });\n  }\n  expect( question_has_id , no_id_msg ).to.be.true;\n\n  // Wrong question id\n  let no_match_msg = `The question id was supposed to be \"${ question_id }\"`\n    + `, but it is actually \"${ id }\".`;\n  if ( !id_matches ) {\n    reports.addToReport( scope, { type: `error`, code: `ALK0071`, value: no_match_msg });\n  }\n  expect( id_matches, no_match_msg ).to.be.true;\n\n  await scope.afterStep(scope);\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "I set the var(?:iable)? \"([^\"]+)\" to \"([^\"]+)\"",
+      "lines": [
+        1052,
+        1068
+      ],
+      "source": "When(/I set the var(?:iable)? \"([^\"]+)\" to \"([^\"]+)\"/, { timeout: -1 }, async ( var_name, answer ) => {\n  /* Set a non-story table variable (with or without a choice associated with it) to a value. Set:\n  *  - Buttons associated with variables\n  *  - Dropdowns\n  *  - Checkboxes (multiple choice checkboxes must be set to \"true\" or \"false\")\n  *  - Radio buttons\n  *  - Text inputs\n  *  - Textareas\n  *\n  * Variations:\n  * 1. I set the var \"benefits['SSI']\" to \"false\"\n  * 1. I set the variable \"rent_interval\" to \"weekly\"\n  */\n  // `page` timeout will deal with custom timeout\n  await scope.steps.set_regular_var( scope, var_name, answer )\n\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "I tap to continue",
+      "lines": [
+        823,
+        830
+      ],
+      "source": "When(/I tap to continue/i, { timeout: -1 }, async () => {\n  // Any selectors for this seem somewhat precarious\n  // No data will cause an automatic continue when `ensure_navigation` is true\n\n  // `page` timeout will deal with custom timeout\n  // check if the server is reloading\n  await scope.setFields( scope, { var_data: [], ensure_navigation: true });\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "^I sign$",
+      "lines": [
+        1113,
+        1118
+      ],
+      "source": "Then(/^I sign$/, { timeout: -1 }, async () => {\n  return wrapPromiseWithTimeout(\n    scope.steps.sign( scope ),\n    scope.timeout\n  );\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "I download \"([^\"]+)\"$",
+      "lines": [
+        1128,
+        1142
+      ],
+      "source": "When(/I download \"([^\"]+)\"$/, { timeout: -1 }, async ( filename ) => {\n  /* Taps the link that leads to the given filename to trigger downloading.\n  *    and waits till the file has been downloaded before allowing the tests to continue.\n  *    WARNING: Cannot download the same file twice in a single scenario.\n  *    WARNING: Must not contain any characters that are totally unique to that\n  *    page load. Just stick to the name of the file.\n  */\n  // TODO:\n  // This should be using `scope.tapElementAndStayOnPage()`? When someone clicks on a link to\n  // download a document, it sends a request to the server, which could be reloading\n  return wrapPromiseWithTimeout(\n    scope.steps.download( scope, filename ),\n    scope.timeout\n  );\n});"
+    },
+    {
+      "file": "lib/steps.js",
+      "pattern": "I expect the baseline PDF \"([^\"]+)\" and the new PDF \"([^\"]+)\" to be the same",
+      "lines": [
+        791,
+        802
+      ],
+      "source": "Then(/I expect the baseline PDF \"([^\"]+)\" and the new PDF \"([^\"]+)\" to be the same/i, async (existing_pdf_path, new_pdf_path) => {\n  /** Compare the text or fields of a baseline PDF and the newly downloaded PDF.\n  * \n  * Variations:\n  * Then I expect the baseline PDF \"simple-doc-Baseline.pdf\" and the new PDF \"simple-doc.pdf\" to be the same\n  */\n\n  return await wrapPromiseWithTimeout(\n    scope.steps.compare_pdfs(scope, {existing_pdf_path, new_pdf_path}),\n    scope.timeout\n  );\n});"
+    }
+  ],
+  "removed": [],
+  "kept_notes": [],
+  "edited_files": [
+    "lib/steps.js"
+  ],
+  "deleted_files": [],
+  "unused_imports_removed": {},
+  "feature_file_edited": "docassemble/ALKilnTests/data/sources/observation_steps.feature",
+  "original_steps_still_bound_in_view": [],
+  "view_compile_notes": []
+}

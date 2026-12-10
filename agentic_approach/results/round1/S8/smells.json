@@ -1,0 +1,4 @@
+[
+  {"step": "Then I sign", "smell": "Misplaced Action", "evidence": "Both occurrences of 'Then I sign' are actions: the step definition calls scope.steps.sign(scope) to draw a signature, it checks nothing. Written as Then, they read as verifications. Changed the keyword to When."},
+  {"step": "And I expect the baseline PDF \"DOES_NOT_EXIST.pdf\" and the new PDF \"2_signature.pdf\" to be the same", "smell": "Misplaced Verification", "evidence": "This step and the next one compare a baseline PDF with the downloaded PDF (scope.steps.compare_pdfs), so they are the scenario's expected results. They are written as And after 'When I download \"2_signatu\"', so they read as more actions. Changed the first one to Then, so the second And now follows a Then."}
+]

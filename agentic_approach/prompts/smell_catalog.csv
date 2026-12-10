@@ -1,0 +1,18 @@
+Issue type,Scenarios,In [6]?,In [7]'s catalog?,In [40]?,Need to look at the step definition?,Issue description
+Empty Step Definition,29,no,no,no,yes,"The step definition that the step matches has an empty body, or a body that only logs."
+Missing Precondition,26,no,no,no,no,The scenario has no Given step and no Background.
+Misplaced Action,23,no,yes,yes,no,"An action is written as a check (Then) or, when the scenario has no When, the action under test is written as a Given."
+Hidden Action,22,no,no,no,yes,"The step definition does an action that the step text does not mention, and a later step or the verdict depends on it."
+Hidden Test Data,20,no,no,no,yes,"The step does not say what test data it uses, and the step definition uses a fixed value that appears only in the code."
+Unverified Action,17,no,yes,yes,no,An action (When) is not followed by any check of its effect. Either the Then step is not in the scenario or the Then step is an action rather than a verification.
+Title-Step Mismatch,8,no,no,no,no,The scenario title claims a behaviour that no step shows or checks.
+Misplaced Verification,7,no,yes,yes,no,A check (expected result) is written in Given or When step or an And/But following a Given or When step.
+Ambiguous Test,5,yes,yes,yes,no,"The step is vague: it does not say which thing, value or result is meant. These steps can be implemented in multiple right ways."
+Weak Verification,5,no,no,no,yes,The Then text claims more than its step definition checks.
+Hidden Assertion,4,no,no,no,yes,"The code of a Given or When step asserts something, so a setup or action step can fail the test."
+Inconsistent Wording,4,yes,no,no,yes,Two step definitions with different wording run the same code.
+Missing Action,2,no,no,no,no,The scenario has no action at all: no When step and no action written under another keyword.
+Ignored Parameter,2,no,no,no,yes,The step text gives a value (a parameter) that the step definition never uses.
+Order-Dependent Scenario,2,no,no,no,yes,"The scenario needs another scenario to run first (shared state), so it fails when run alone."
+Unperformed Action,2,no,no,no,yes,The step text states an action that its step definition does not do.
+Unstated Assertion,2,no,no,no,yes,The Then step definition checks more than its text says (for example an exact count). Opposite of Weak Verification.

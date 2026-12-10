@@ -1,0 +1,300 @@
+id,project,sha,feature_file,scenario_title,scenario_before_fix,manual_smells,test_runs_here,smelly_generation_matches,smelly_generation_difference,pipeline_smells_found,pipeline_smell_count,pipeline_found_manual_smell,pipeline_smells_fixed,pipeline_scenario_after_fix,pipeline_steps_changed,pipeline_fix_follows_rule,pipeline_fixed_generation_matches,pipeline_proved,pipeline_outcome
+S1,playwright-cucumber-sample,1bee12ab6962fde34e1e63c3592e76bd02df29f9,features/web/register_user.feature,register a new user,"Background:
+    Given user is on home page
+Scenario Outline: register a new user
+    Given user navigate to registration page
+    When the user enters the registration details ""<firstName>"", ""<lastName>"", ""<email>"", ""<telephone>"", ""<password>"", ""<confirmPassword>"", ""<subscribe>""
+    Then user should see a message ""Your Account Has Been Created!""
+    Then user logs out of application
+    Then user should see a message ""Account Logout""
+    Examples:
+        | firstName | lastName | email              | telephone  | password | confirmPassword | subscribe |
+        | John      | Doe      | john_{0}@email.com | 9876543210 | test321  | test321         | yes       |
+        | Jane      | Doe      | jane_{0}@email.com | 4321098765 | test123  | test123         | no        |",Hidden Action,no,no,step 3: email not randomised (no StringUtil.formatString with random number),Hidden Action; Misplaced Action,2,yes,Hidden Action,"Background:
+    Given user is on home page
+Scenario Outline: register a new user
+    Given user navigate to registration page
+    When the user submits the registration form with details ""<firstName>"", ""<lastName>"", ""<email>"", ""<telephone>"", ""<password>"", ""<confirmPassword>"", ""<subscribe>"" after agreeing to the privacy policy
+    Then user should see a message ""Your Account Has Been Created!""
+    Then user logs out of application
+    Then user should see a message ""Account Logout""
+    Examples:
+        | firstName | lastName | email              | telephone  | password | confirmPassword | subscribe |
+        | John      | Doe      | john_{0}@email.com | 9876543210 | test321  | test321         | yes       |
+        | Jane      | Doe      | jane_{0}@email.com | 4321098765 | test123  | test123         | no        |",1,yes,no,no,neither matches
+S2,fastify-boilerplate,da45add02ecdee3c71d89b00ee082f103a4c18d2,tests/user/create-user/create-user.feature,I can create a user,"Scenario: I can create a user
+  Given user profile data
+    | email              | country | street      | postalCode |
+    | john.doe@gmail.com | England | Road Avenue | 29145      |
+  When I send a request to create a user
+  Then I receive my user ID
+  And I can see my user in a list of all users",Ambiguous Test,yes,no,step 3: extra assertion that id is non-empty,none,0,no,none,unchanged,0,-,-,no,"scenario unchanged, so no fixed generation"
+S3,fastify-boilerplate,da45add02ecdee3c71d89b00ee082f103a4c18d2,tests/user/create-user/create-user.feature,I try to create a user with invalid data,"Scenario Outline: I try to create a user with invalid data
+  Given user profile data
+    | email   | country   | street   | postalCode   |
+    | <Email> | <Country> | <Street> | <PostalCode> |
+  When I send a request to create a user
+  Then I receive an error ""Bad Request"" with status code 400
+  Examples:
+    | Email          | Country | Street      | PostalCode |
+    | johngmail.com  | England | Road Avenue | 29145      |
+    | john@gmail.com | 123     | Road Avenue | 29145      |
+    | johng@mail.com | England | 123         | 29145      |
+    | johng@mail.com | England | Road Avenue | @          |
+    | #@!$           | $#@1    | %542        | !321       |",Ambiguous Test,yes,no,step 3: checks JSON body 'error' field instead of HTTP statusMessage,none,0,no,none,unchanged,0,-,-,no,"scenario unchanged, so no fixed generation"
+S4,fastify-boilerplate,da45add02ecdee3c71d89b00ee082f103a4c18d2,tests/user/delete-user/delete-user.feature,I can delete a user,"Background: Existing user
+  Given user profile data
+    | email              | country | street      | postalCode |
+    | john.doe@gmail.com | England | Road Avenue | 29145      |
+  When I send a request to create a user
+Scenario: I can delete a user
+  Given I send a request to delete my user
+  Then I cannot see my user in a list of all users",Misplaced Verification; Hidden Assertion,yes,no,step 3: no 204 status assertion on DELETE,Hidden Assertion; Misplaced Action,2,yes,Hidden Assertion; Misplaced Action,"Background: Existing user
+  Given user profile data
+    | email              | country | street      | postalCode |
+    | john.doe@gmail.com | England | Road Avenue | 29145      |
+  When I send a request to create a user
+Scenario: I can delete a user
+  When I send a request to delete my user and receive a 204 No Content response
+  Then I cannot see my user in a list of all users",1,yes,yes,yes,proved
+S5,cucumber-js-tsflow,7034387993150b3a8848fcfc41375b7d19180be0,cucumber-tsflow-specs/features/hooks.feature,Binding named hooks,"Scenario: Binding named hooks
+    Given a file named ""features/a.feature"" with:
+        """"""feature
+            Scenario: example
+                Given a step
+        """"""
+    And a file named ""step_definitions/steps.ts"" with:
+        """"""ts
+        import {binding, given, before, after} from 'cucumber-tsflow';
+        class Steps {
+            private state = 'hook has not executed';
+            public before() {
+                this.state = 'before hook executed';
+            }
+            public given() {
+                console.log(this.state);
+                this.state = 'step has executed';
+            }
+            public after() {
+                console.log(this.state);
+            }
+        }
+        export = Steps;
+        """"""
+    When I run cucumber-js
+    Then it passes
+    And the hook ""setup environment"" was executed on scenario ""example""
+    And the hook ""tear down environment"" was executed on scenario ""example""",Unstated Assertion,yes,no,step 5/6: asserts hook executed at least once (>0) instead of exactly once,Unstated Assertion,1,yes,Unstated Assertion,"Scenario: Binding named hooks
+    Given a file named ""features/a.feature"" with:
+        """"""feature
+            Scenario: example
+                Given a step
+        """"""
+    And a file named ""step_definitions/steps.ts"" with:
+        """"""ts
+        import {binding, given, before, after} from 'cucumber-tsflow';
+        class Steps {
+            private state = 'hook has not executed';
+            public before() {
+                this.state = 'before hook executed';
+            }
+            public given() {
+                console.log(this.state);
+                this.state = 'step has executed';
+            }
+            public after() {
+                console.log(this.state);
+            }
+        }
+        export = Steps;
+        """"""
+    When I run cucumber-js
+    Then it passes
+    And the hook ""setup environment"" was executed exactly once on scenario ""example""
+    And the hook ""tear down environment"" was executed exactly once on scenario ""example""",2,yes,yes,yes,proved
+S6,ALKiln,5b91c19a64cacb9221431b46e3b8abcf2ae822e9,docassemble/ALKilnTests/data/sources/observation_steps.feature,I can match JSON page var to str,"Scenario: I can match JSON page var to str
+  Given I start the interview at ""all_tests.yml""
+  And I get to ""showifs"" with this data:
+    | var | value | trigger |
+    | double_quote_dict[""double_quote_key""]['dq_two'] | true |  |
+    | checkboxes_other['checkbox_other_opt_1'] | true |  |
+    | combobox_input | Custom combobox option |  |
+    | dropdown_test | dropdown_opt_2 | |
+    | radio_yesno | False | false |
+    | radio_other | radio_other_opt_3 | |
+    | single_quote_dict['single_quote_key']['sq_two'] | true |  |
+    | text_input | Regular text input field value | |
+    | textarea | Multiline text\narea value | |
+    | date_input | today | |
+  Then the text in the JSON variable ""combobox_input"" should be
+    """"""
+    Custom combobox option
+    """"""
+  Then the text in the JSON variable ""dropdown_test"" should be
+    """"""
+    dropdown_opt_2
+    """"""
+  Then the text in the JSON variable ""radio_other"" should be
+    """"""
+    radio_other_opt_3
+    """"""
+  Then the text in the JSON variable ""text_input"" should be
+    """"""
+    Regular text input field value
+    """"""
+  Then the text in the JSON variable ""textarea"" should be
+    """"""
+    Multiline text
+    area value
+    """"""",Misplaced Action,no,no,"step 1: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 2: normalizeTable given hashes not raw table (no headerless story-table support); step 2: single target id instead of list of any-of ids; step 2: no ensureSpecialRows; step 2: no page-error check/throwPageError; step 2: 100-page cap instead of timeout; step 2: no row-usage report; step 3: no \r normalisation, JSON not saved, no error report",Misplaced Action,1,yes,none,"Scenario: I can match the text of JSON page vars exactly to strings
+  Given I start the interview at ""all_tests.yml""
+  And I get to ""showifs"" with this data:
+    | var | value | trigger |
+    | double_quote_dict[""double_quote_key""]['dq_two'] | true |  |
+    | checkboxes_other['checkbox_other_opt_1'] | true |  |
+    | combobox_input | Custom combobox option |  |
+    | dropdown_test | dropdown_opt_2 | |
+    | radio_yesno | False | false |
+    | radio_other | radio_other_opt_3 | |
+    | single_quote_dict['single_quote_key']['sq_two'] | true |  |
+    | text_input | Regular text input field value | |
+    | textarea | Multiline text\narea value | |
+    | date_input | today | |
+  Then the text in the JSON variable ""combobox_input"" should be
+    """"""
+    Custom combobox option
+    """"""
+  Then the text in the JSON variable ""dropdown_test"" should be
+    """"""
+    dropdown_opt_2
+    """"""
+  Then the text in the JSON variable ""radio_other"" should be
+    """"""
+    radio_other_opt_3
+    """"""
+  Then the text in the JSON variable ""text_input"" should be
+    """"""
+    Regular text input field value
+    """"""
+  Then the text in the JSON variable ""textarea"" should be
+    """"""
+    Multiline text
+    area value
+    """"""",0,yes,no,no,neither matches
+S7,ALKiln,5b91c19a64cacb9221431b46e3b8abcf2ae822e9,docassemble/ALKilnTests/data/sources/observation_steps.feature,I take a screenshot of the signature,"Scenario: I take a screenshot of the signature
+  Given I start the interview at ""test_signature.yml""
+  And I sign
+  And I take a screenshot
+  Then I tap to continue
+Scenario: I take a screenshot of the signature
+  Given I start the interview at ""test_signature.yml""
+  When I sign with the name ""David""
+  And I take a screenshot
+  Then I tap to continue
+  Then the question id should be ""the end""",Unverified Action; Misplaced Action,no,no,"step 1/5: only loads interview (no page default timeout, download behaviour, response listener or afterStep wait); step 3/7: screenshot name not passed; step 4/8: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); step 9: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); steps 2/3/6/7: no timeout wrapper",Misplaced Action; Unverified Action,2,yes,Misplaced Action; Unverified Action,"Scenario: I take a screenshot of the signature
+  Given I start the interview at ""test_signature.yml""
+  When I sign
+  And I take a screenshot
+  And I tap to continue
+Scenario: I take a screenshot of the signature signed with a name
+  Given I start the interview at ""test_signature.yml""
+  When I sign with the name ""David""
+  And I take a screenshot
+  And I tap to continue
+  Then the question id should be ""the end""",3,yes,no,no,neither matches
+S8,ALKiln,5b91c19a64cacb9221431b46e3b8abcf2ae822e9,docassemble/ALKilnTests/data/sources/observation_steps.feature,I compare different PDFs,"Scenario: I compare different PDFs
+  Given the final Scenario status should be ""failed""
+  And the Scenario report should include:
+  """"""
+  ALK0156
+  """"""
+  And the Scenario report should include:
+  """"""
+  ALK0157
+  """"""
+  And the Scenario report should include:
+  """"""
+  -  diff
+  """"""
+  And the Scenario report should include:
+  """"""
+  ALK0093
+  """"""
+  Given I start the interview at ""test_pdf""
+  Then the question id should be ""proxy vars""
+  When I set the var ""x[i].name.first"" to ""Proxyname1 diff""
+  And I tap to continue
+  Then I sign
+  And I tap to continue
+  When I set the var ""x[i].name.first"" to ""Proxyname2 diff""
+  And I tap to continue
+  Then I sign
+  And I tap to continue
+  Then the question id should be ""2_signature download""
+  When I download ""2_signatu""
+  And I expect the baseline PDF ""DOES_NOT_EXIST.pdf"" and the new PDF ""2_signature.pdf"" to be the same
+  And I expect the baseline PDF ""linear_2_signature-Baseline.pdf"" and the new PDF ""2_signature.pdf"" to be the same",Unverified Action; Misplaced Action; Misplaced Verification,no,no,"step 1: expected status not upper-cased; step 6: only loads interview and afterStep (no page default timeout, download behaviour or response listener); step 7/16: examinePageID result not asserted (no question-id-present or id-match assertion, no afterStep); step 9/11/13/15: scope.continue instead of setFields with ensure_navigation (no waitUntilContinued/a11y check); steps 10/14/17/18/19: no timeout wrapper",Hidden Action; Misplaced Action; Misplaced Verification; Unverified Action,4,yes,Misplaced Action; Misplaced Verification,"Scenario: I compare different PDFs
+  Given the final Scenario status should be ""failed""
+  And the Scenario report should include:
+  """"""
+  ALK0156
+  """"""
+  And the Scenario report should include:
+  """"""
+  ALK0157
+  """"""
+  And the Scenario report should include:
+  """"""
+  -  diff
+  """"""
+  And the Scenario report should include:
+  """"""
+  ALK0093
+  """"""
+  Given I start the interview at ""test_pdf""
+  Then the question id should be ""proxy vars""
+  When I set the var ""x[i].name.first"" to ""Proxyname1 diff""
+  And I tap to continue
+  When I sign
+  And I tap to continue
+  When I set the var ""x[i].name.first"" to ""Proxyname2 diff""
+  And I tap to continue
+  When I sign
+  And I tap to continue
+  Then the question id should be ""2_signature download""
+  When I download ""2_signatu""
+  Then I expect the baseline PDF ""DOES_NOT_EXIST.pdf"" and the new PDF ""2_signature.pdf"" to be the same
+  And I expect the baseline PDF ""linear_2_signature-Baseline.pdf"" and the new PDF ""2_signature.pdf"" to be the same",3,yes,no,no,neither matches
+S9,teswiz,5e92b3a8b8b30d48fb2d1f45640c31a9a596b996,src/test/resources/com/znsio/teswiz/features/cyptoAPI.feature,Validate price change in last 24 hrs,"Scenario Outline: Validate price change in last 24 hrs for  crypto currency <symbol>
+  Given I send GET request for crypto <symbol>
+  Then price change should be less than <maxPriceChange>
+  Examples:
+  | symbol    | maxPriceChange |
+  | ""LTCUSDT"" |       75       |
+  | ""ETHUSDT"" |       200      |
+  | ""BNBUSDT"" |       55       |
+  | ""XRPUSDT"" |       80       |",Misplaced Action,no,yes,-,Misplaced Action,1,yes,none,"Scenario Outline: Validate price change in last 24 hrs for  crypto currency <symbol>
+  Given I send GET request for crypto <symbol>
+  Then absolute price change in last 24 hrs should be less than <maxPriceChange>
+  Examples:
+  | symbol    | maxPriceChange |
+  | ""LTCUSDT"" |       75       |
+  | ""ETHUSDT"" |       200      |
+  | ""BNBUSDT"" |       55       |
+  | ""XRPUSDT"" |       80       |",1,yes,yes,no,both match
+S10,teswiz,5e92b3a8b8b30d48fb2d1f45640c31a9a596b996,src/test/resources/com/znsio/teswiz/features/cyptoAPI.feature,Validate price change percentage for BTC,"Scenario: Validate price change percentage for BTC
+  Given I send GET request for crypto ""BTCUSDT""
+  Then price change percentage should be less than 20",Misplaced Action,no,yes,-,Misplaced Action,1,yes,none,"Scenario: Validate absolute price change percentage for BTC
+  Given I send GET request for crypto ""BTCUSDT""
+  Then absolute price change percentage should be less than 20",1,yes,yes,no,both match
+S11,teswiz,5e92b3a8b8b30d48fb2d1f45640c31a9a596b996,src/test/resources/com/znsio/teswiz/features/workflow/jsonPlaceHolderCRUD.feature,Verify we are able to update and delete a new post,"Scenario: Verify we are able to update and delete a new post
+  Given I create a new post
+  And I modify title of the created post
+  Then the title of the post should be updated
+  When I delete the modified post
+  Then the post should be deleted successfully",Ambiguous Test; Misplaced Action,yes,yes,-,Hidden Test Data,1,no,none,"Scenario: Verify we are able to update and delete a new post
+  Given I create a new post
+  And I modify title of the created post
+  Then the title of the post should be updated
+  When I delete the modified post
+  Then the delete request should return a successful status code",1,yes,yes,no,both match

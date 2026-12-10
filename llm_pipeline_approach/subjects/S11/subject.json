@@ -1,0 +1,42 @@
+{
+  "id": "S11",
+  "repo_url": "https://github.com/znsio/teswiz.git",
+  "sha": "5e92b3a8b8b30d48fb2d1f45640c31a9a596b996",
+  "feature_file": "src/test/resources/com/znsio/teswiz/features/workflow/jsonPlaceHolderCRUD.feature",
+  "scenario": "Verify we are able to update and delete a new post",
+  "app_dir": "src",
+  "manual_smells": "Ambiguous Test; Misplaced Action",
+  "project": "teswiz",
+  "repo": "repos/teswiz",
+  "ext": ".java",
+  "target": "src/test/java/com/znsio/teswiz/steps/GeneratedSteps.java",
+  "feature_dir": "src/test/resources/com/znsio/teswiz/features/workflow",
+  "runnable": true,
+  "steps": [
+    {
+      "step": "Given I create a new post",
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "I create a new post"
+    },
+    {
+      "step": "And I modify title of the created post",
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "I modify title of the created post"
+    },
+    {
+      "step": "Then the title of the post should be updated",
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "the title of the post should be updated"
+    },
+    {
+      "step": "When I delete the modified post",
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "I delete the modified post"
+    },
+    {
+      "step": "Then the post should be deleted successfully",
+      "file": "src/test/java/com/znsio/teswiz/steps/JsonPlaceHolderSteps.java",
+      "pattern": "the post should be deleted successfully"
+    }
+  ]
+}

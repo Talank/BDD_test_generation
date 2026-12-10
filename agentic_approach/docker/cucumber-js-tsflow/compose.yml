@@ -1,0 +1,4 @@
+services:
+  runner:
+    build: .
+    image: bdd-eval/cucumber-js-tsflow

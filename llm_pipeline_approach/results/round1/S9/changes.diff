@@ -1,0 +1,2 @@
+- @Then("price change should be less than {int}")
++ @Then("absolute price change in last 24 hrs should be less than {int}")

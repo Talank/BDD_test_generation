@@ -1,0 +1,3 @@
+#!/bin/sh
+# ./check   checks fixed.feature and changes.diff against the fixing rules (tool given to the agent by run.sh)
+cd "$ROOT" && exec .venv/bin/python tool/fix.py --subject "$ID" --out "$BOX" --check

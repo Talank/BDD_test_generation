@@ -1,0 +1,17 @@
+Below is a Gherkin scenario, the step definitions its steps run, and a catalog of scenario smells.
+
+## Scenario
+{{SCENARIO}}
+
+## Step definitions
+{{STEP_DEFINITIONS}}
+
+## Smell catalog (CSV: smell name, ..., description)
+{{CATALOG}}
+
+## Task
+Find the smells in this scenario: places where a reader of the steps would be misled about what the step
+definitions do. Compare each step with the code it runs. Report only real smells from the catalog, with evidence
+from the code. If there is none, return an empty list.
+
+Return one json block: a list of {"step": "<step text>", "smell": "<catalog name>", "evidence": "<one sentence>"}.

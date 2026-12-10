@@ -1,0 +1,23 @@
+Below is a Gherkin scenario and the step definitions that automate it.
+
+## Scenarios
+{{SCENARIO}}
+
+## Step definitions
+{{STEP_DEFINITIONS}}
+
+## Problem
+The scenario does not accurately describe what the step definitions do. Some actions or checks performed by the step definitions are missing from the scenario, or are described imprecisely.
+
+## Task
+Rewrite the scenario so that it accurately describes what the step definitions do while making minimal neccessary changes.
+Change a step only if a reader of the scenario would be misled about the behavior being tested.
+While rewriting the scenario, do not create new steps which would make us change the step definitions as well.
+Our goal is to change the steps in scenario but not the step definition.
+It is fine to change the scenario step regex in the step definition but we should not split or merge the step definitions.
+Output only the fixed scenario, and the fixed lines (step regex) in the step definition.
+
+## Output format
+Return the fixed scenario (Feature line, Background and the scenario) in one ```gherkin block.
+Then return the changed step-definition lines in one ```diff block: for each changed line, the original line
+copied exactly and prefixed with "- ", followed by the new line prefixed with "+ ". Leave the diff block empty if no step-definition line changes.
